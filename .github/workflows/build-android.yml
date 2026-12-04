@@ -19,23 +19,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Node.js 20
+      # 2. Java 17 — antes do Node para o SDK Android não reclamar
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # 3. Node.js 20
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      # 3. Instalar dependências
+      # 4. Instalar dependências
       - name: Install dependencies
         run: npm install --no-fund --prefer-offline || npm install --no-fund
 
-      # 4. Build React / Vite
+      # 5. Build React / Vite
       - name: Build React app (production)
         env:
           CAPACITOR_BUILD: 'true'
         run: npm run build
 
-      # 5. Verificar dist/
+      # 6. Verificar dist/
       - name: Verify dist/ output
         run: |
           if [ ! -d "dist" ]; then
@@ -46,13 +53,6 @@ jobs:
           ls -lh dist/
           du -sh dist/
 
-      # 6. Java 17
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
       # 7. Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -60,38 +60,44 @@ jobs:
           cmdline-tools-version: 11076708
           packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
 
-      # 8. Capacitor sync
+      # 8. Adicionar plataforma Android se o módulo app/ não existir
+      - name: Add Android platform (if missing)
+        run: |
+          if [ ! -d "android/app" ]; then
+            echo "android/app/ not found — running: npx cap add android"
+            npx cap add android
+          else
+            echo "android/app/ already present, skipping cap add"
+          fi
+
+      # 9. Capacitor sync (copia dist/ para android/app/src/main/assets/public)
       - name: Capacitor sync (android)
         run: npx cap sync android
 
-      # 9. Gradle wrapper — o gradle-wrapper.jar não está no repo (ignorado pelo
-      #    .gitignore do Capacitor). Instala o Gradle 8.6 via apt e usa-o para
-      #    regenerar o wrapper JAR oficial antes de qualquer chamada ao ./gradlew.
+      # 10. Gradle wrapper — o gradle-wrapper.jar não está no repo (ignorado pelo
+      #     .gitignore do Capacitor). Instala o Gradle 8.6 via download e usa-o para
+      #     regenerar o wrapper JAR oficial antes de qualquer chamada ao ./gradlew.
       - name: Restore gradle-wrapper.jar
         run: |
           GRADLE_VERSION="8.6"
           WRAPPER_JAR="android/gradle/wrapper/gradle-wrapper.jar"
 
-          # Descarregar o Gradle 8.6 se ainda não estiver em cache
-          if [ ! -f "$HOME/.gradle/wrapper/dists/gradle-${GRADLE_VERSION}-bin/*/gradle-${GRADLE_VERSION}/bin/gradle" ]; then
+          if [ ! -f "$WRAPPER_JAR" ]; then
             mkdir -p /tmp/gradle-install
             curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
               -o /tmp/gradle-install/gradle.zip
             unzip -q /tmp/gradle-install/gradle.zip -d /tmp/gradle-install/
+            GRADLE_BIN=$(find /tmp/gradle-install -name "gradle" -type f | head -1)
+            if [ -z "$GRADLE_BIN" ]; then
+              echo "ERROR: gradle binary not found after download"
+              exit 1
+            fi
+            chmod +x "$GRADLE_BIN"
+            mkdir -p android/gradle/wrapper
+            cd android
+            "$GRADLE_BIN" wrapper --gradle-version "${GRADLE_VERSION}" --distribution-type bin
+            cd ..
           fi
-
-          GRADLE_BIN=$(find /tmp/gradle-install -name "gradle" -type f | head -1)
-          if [ -z "$GRADLE_BIN" ]; then
-            echo "ERROR: gradle binary not found after download"
-            exit 1
-          fi
-          chmod +x "$GRADLE_BIN"
-
-          # Usar o Gradle para gerar o wrapper JAR no projecto Android
-          mkdir -p android/gradle/wrapper
-          cd android
-          "$GRADLE_BIN" wrapper --gradle-version "${GRADLE_VERSION}" --distribution-type bin
-          cd ..
 
           if [ ! -f "$WRAPPER_JAR" ]; then
             echo "ERROR: gradle-wrapper.jar still missing after wrapper task"
@@ -100,12 +106,12 @@ jobs:
           echo "gradle-wrapper.jar restored successfully:"
           ls -lh "$WRAPPER_JAR"
 
-      # 10. Gradle wrapper executável
+      # 11. Gradle wrapper executável
       - name: Make gradlew executable
         working-directory: android
         run: chmod +x gradlew
 
-      # 11. Cache Gradle
+      # 12. Cache Gradle
       - name: Cache Gradle packages
         uses: actions/cache@v4
         with:
@@ -116,12 +122,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      # 12. Build debug APK
+      # 13. Build debug APK
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
-      # 13. Localizar APK
+      # 14. Localizar APK
       - name: Locate APK
         id: find_apk
         run: |
@@ -135,7 +141,7 @@ jobs:
           echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
           du -sh "$APK_PATH"
 
-      # 14. Renomear APK
+      # 15. Renomear APK
       - name: Rename APK
         run: |
           mkdir -p artifacts
@@ -143,7 +149,7 @@ jobs:
              "artifacts/MicroIDLabGuide-debug-${{ github.run_number }}.apk"
           ls -lh artifacts/
 
-      # 15. Upload artefacto
+      # 16. Upload artefacto
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -152,7 +158,7 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-      # 16. Resumo
+      # 17. Resumo
       - name: Build summary
         run: |
           echo "## Build complete" >> $GITHUB_STEP_SUMMARY
