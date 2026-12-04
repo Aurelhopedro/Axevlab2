@@ -8,23 +8,26 @@ import {
 import { useSessionStore } from "../stores/useSessionStore";
 import { useAppStore } from "../stores/useAppStore";
 import { organisms } from "../data/organisms";
+import { useI18n } from "../hooks/useI18n";
 import Card from "./shared/Card";
 import Badge from "./shared/Badge";
 import ConfirmModal from "./shared/ConfirmModal";
 import IncidentForm from "./incident/IncidentForm";
 
-function relativeTime(isoString) {
+function relativeTime(isoString, t) {
   if (!isoString) return null;
   const diff = Math.floor((Date.now() - new Date(isoString)) / 1000);
-  if (diff < 10) return "just now";
-  if (diff < 60) return `${diff}s ago`;
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 10) return t("shared_autosavedDevice").split("·")[0] ?? "agora";
+  if (diff < 60) return `${diff}s`;
+  if (diff < 3600) return `${Math.floor(diff / 60)}min`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
   return new Date(isoString).toLocaleDateString();
 }
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { t } = useI18n();
+
   const incident = useSessionStore((s) => s.incident);
   const currentPhase = useSessionStore((s) => s.currentPhase);
   const candidateIds = useSessionStore((s) => s.candidateIds);
@@ -36,7 +39,6 @@ export default function Dashboard() {
   const resetSession = useSessionStore((s) => s.resetSession);
   const cadetName = useSessionStore((s) => s.cadetName);
   const cultureNumber = useSessionStore((s) => s.cultureNumber);
-
   const lastModifiedAt = useSessionStore((s) => s.lastModifiedAt);
   const saveBackupFile = useSessionStore((s) => s.saveBackupFile);
   const loadSession = useSessionStore((s) => s.loadSession);
@@ -46,9 +48,8 @@ export default function Dashboard() {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [, setTick] = useState(0);
 
-  // Refresh the relative timestamp every 30s
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 30_000);
+    const id = setInterval(() => setTick((n) => n + 1), 30_000);
     return () => clearInterval(id);
   }, []);
 
@@ -60,11 +61,11 @@ export default function Dashboard() {
     reader.onload = (ev) => {
       try {
         const data = JSON.parse(ev.target.result);
-        if (!data._microidBackup || !data.sessionId) throw new Error("Not a MicroID backup file.");
+        if (!data._microidBackup || !data.sessionId) throw new Error("Ficheiro de cópia de segurança inválido.");
         loadSession(data);
         navigate("/workflow");
       } catch (err) {
-        setRestoreError(err.message || "Could not read backup file. Make sure it's a MicroID .json backup.");
+        setRestoreError(err.message || "Não foi possível ler o ficheiro. Certifique-se de que é uma cópia de segurança MicroID (.json).");
       } finally {
         if (restoreRef.current) restoreRef.current.value = "";
       }
@@ -77,10 +78,10 @@ export default function Dashboard() {
   const proposedOrg = proposedOrganismId ? organisms.find((o) => o.id === proposedOrganismId) : null;
 
   const phaseLabels = {
-    1: "Initial Observations",
-    2: "Flowchart Routing",
-    3: "Biochemical Testing",
-    4: "Final ID",
+    1: t("dash_phase1label"),
+    2: t("dash_phase2label"),
+    3: t("dash_phase3label"),
+    4: t("dash_phase4label"),
   };
 
   const handleReset = () => {
@@ -92,10 +93,8 @@ export default function Dashboard() {
     return (
       <div className="p-4 max-w-2xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Begin New Investigation</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Enter the incident report to start your unknown bacterial identification.
-          </p>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">{t("dash_newTitle")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t("dash_newSubtitle")}</p>
         </div>
         <IncidentForm onComplete={() => navigate("/workflow")} />
       </div>
@@ -110,29 +109,32 @@ export default function Dashboard() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <Shield className="w-4 h-4 text-usafa-blue flex-shrink-0" />
-              <span className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Active Investigation</span>
-              {isComplete && <Badge variant="positive">Complete</Badge>}
+              <span className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{t("dash_activeInvestigation")}</span>
+              {isComplete && <Badge variant="positive">{t("dash_complete")}</Badge>}
             </div>
-            {cadetName && <p className="text-xs text-slate-500 dark:text-slate-400">{cadetName} {cultureNumber ? `· Culture ${cultureNumber}` : ""}</p>}
+            {cadetName && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {cadetName} {cultureNumber ? `· ${t("dash_culture")} ${cultureNumber}` : ""}
+              </p>
+            )}
             <p className="text-sm text-slate-700 dark:text-slate-300 mt-2 line-clamp-3">{incident.scenario}</p>
             <div className="flex flex-wrap gap-2 mt-2">
               {incident.sampleSource && <Badge variant="info">{incident.sampleSource}</Badge>}
               {incident.location && <Badge variant="default">{incident.location}</Badge>}
               {incident.sampleId && <Badge variant="default">#{incident.sampleId}</Badge>}
             </div>
-            {/* Auto-save indicator */}
             <div className="flex items-center gap-1.5 mt-3">
               <CheckCircle2 className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
               <span className="text-xs text-green-600 dark:text-green-400 font-medium">
-                Auto-saved to this device · {relativeTime(lastModifiedAt)}
+                {t("dash_autosaved")} · {relativeTime(lastModifiedAt, t)}
               </span>
             </div>
           </div>
           <button
             onClick={() => setShowResetConfirm(true)}
             className="p-2 text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors flex-shrink-0"
-            title="Reset investigation"
-            aria-label="Reset investigation and clear all data"
+            title={t("dash_resetInvestigation")}
+            aria-label={t("dash_resetAll")}
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -144,26 +146,26 @@ export default function Dashboard() {
         <Card>
           <div className="flex items-center gap-2 mb-1">
             <Clock className="w-4 h-4 text-usafa-blue" />
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Current Phase</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("dash_currentPhase")}</span>
           </div>
-          <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Phase {currentPhase}</p>
+          <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{t("dash_phase")} {currentPhase}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">{phaseLabels[currentPhase]}</p>
         </Card>
 
         <Card>
           <div className="flex items-center gap-2 mb-1">
             <FlaskConical className="w-4 h-4 text-usafa-blue" />
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Candidates</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("dash_candidates")}</span>
           </div>
-          <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{candidateIds.length} remaining</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{testsCompleted} tests recorded</p>
+          <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{candidateIds.length} {t("dash_remaining")}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{testsCompleted} {t("dash_testsRecorded")}</p>
         </Card>
 
         {gramStain.reaction && (
           <Card>
             <div className="flex items-center gap-2 mb-1">
               <CheckCircle2 className="w-4 h-4 text-green-500" />
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Gram Stain</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("dash_gramStain")}</span>
             </div>
             <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm capitalize">
               {gramStain.reaction === "positive" ? "Gram+ " : "Gram− "}
@@ -177,7 +179,7 @@ export default function Dashboard() {
           <Card>
             <div className="flex items-center gap-2 mb-1">
               <AlertTriangle className="w-4 h-4 text-amber-500" />
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Proposed ID</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("dash_proposedId")}</span>
             </div>
             <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm italic">{proposedOrg.name}</p>
             <Badge variant={`bsl${proposedOrg.bslLevel}`} className="mt-1">BSL-{proposedOrg.bslLevel}</Badge>
@@ -187,12 +189,27 @@ export default function Dashboard() {
 
       {/* Quick actions */}
       <Card>
-        <h2 className="font-medium text-slate-900 dark:text-slate-100 mb-3 text-sm">Quick Navigation</h2>
+        <h2 className="font-medium text-slate-900 dark:text-slate-100 mb-3 text-sm">{t("dash_quickNav")}</h2>
         <div className="space-y-2">
           {[
-            { to: "/workflow", icon: FlaskConical, label: "Resume Identification Workflow", desc: `Currently: Phase ${currentPhase} — ${phaseLabels[currentPhase]}` },
-            { to: "/datasheet", icon: ClipboardList, label: "View Data Sheet", desc: `${testsCompleted} results recorded` },
-            { to: "/reference", icon: FileText, label: "Reference Library", desc: "Tests, media, and protocols" },
+            {
+              to: "/workflow",
+              icon: FlaskConical,
+              label: t("dash_resumeWorkflow"),
+              desc: `${t("dash_currently")} ${t("dash_phase")} ${currentPhase} — ${phaseLabels[currentPhase]}`,
+            },
+            {
+              to: "/datasheet",
+              icon: ClipboardList,
+              label: t("dash_viewDataSheet"),
+              desc: `${testsCompleted} ${t("dash_resultsRecorded")}`,
+            },
+            {
+              to: "/reference",
+              icon: FileText,
+              label: t("tab_reference"),
+              desc: t("dash_refDesc"),
+            },
           ].map(({ to, icon: Icon, label, desc }) => (
             <button
               key={to}
@@ -209,47 +226,39 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      {/* Save / Restore backup */}
+      {/* Backup & Restore */}
       <details>
         <summary className="text-sm text-slate-500 dark:text-slate-400 cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 px-1 flex items-center gap-1.5">
-          <Save className="w-3.5 h-3.5 inline" /> Backup &amp; Restore
+          <Save className="w-3.5 h-3.5 inline" /> {t("dash_backupRestore")}
         </summary>
         <div className="mt-3">
           <Card>
-            {/* What's auto-saved */}
             <div className="flex items-start gap-2 p-3 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 rounded-xl mb-4">
               <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
               <div className="text-xs text-green-800 dark:text-green-200">
-                <p className="font-semibold mb-0.5">Your progress is automatically saved to this device.</p>
-                <p className="text-green-700 dark:text-green-300">
-                  Every result, photo, and note is stored locally. Closing and reopening the app won't lose anything — as long as you're on the same phone/browser.
-                </p>
+                <p className="font-semibold mb-0.5">{t("dash_autosavedNote")}</p>
+                <p className="text-green-700 dark:text-green-300">{t("dash_autosavedDetail")}</p>
               </div>
             </div>
 
-            {/* Safari warning */}
             <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl mb-4">
               <WifiOff className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
               <div className="text-xs text-amber-800 dark:text-amber-200">
-                <p className="font-semibold mb-0.5">Between lab sessions?</p>
-                <p>
-                  Safari on iOS may clear local data after 7 days of inactivity. If your lab spans multiple days or weeks, <strong>download a backup file</strong> before you leave and restore it when you return.
-                </p>
+                <p className="font-semibold mb-0.5">{t("dash_betweenSessions")}</p>
+                <p>{t("dash_safariWarn")}</p>
               </div>
             </div>
 
             <div className="space-y-2">
-              {/* Save */}
               <button
                 type="button"
                 onClick={() => saveBackupFile()}
                 className="w-full flex items-center justify-center gap-2 bg-usafa-blue hover:bg-usafa-blue-light text-white font-medium py-2.5 rounded-xl text-sm transition-colors"
               >
                 <Save className="w-4 h-4" />
-                Download Backup File (.json)
+                {t("dash_downloadBackup")}
               </button>
 
-              {/* Restore */}
               <input
                 ref={restoreRef}
                 type="file"
@@ -263,7 +272,7 @@ export default function Dashboard() {
                 className="w-full flex items-center justify-center gap-2 border-2 border-slate-300 dark:border-slate-600 hover:border-usafa-blue dark:hover:border-blue-500 text-slate-700 dark:text-slate-300 font-medium py-2.5 rounded-xl text-sm transition-colors"
               >
                 <Upload className="w-4 h-4" />
-                Restore from Backup File
+                {t("dash_restoreBackup")}
               </button>
 
               {restoreError && (
@@ -271,9 +280,7 @@ export default function Dashboard() {
               )}
             </div>
 
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-3">
-              Backup files include all results, photos, and notes. Restoring will replace your current session.
-            </p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-3">{t("dash_backupNote")}</p>
           </Card>
         </div>
       </details>
@@ -281,7 +288,7 @@ export default function Dashboard() {
       {/* Edit incident */}
       <details>
         <summary className="text-sm text-slate-500 dark:text-slate-400 cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 px-1">
-          Edit incident report
+          {t("dash_editIncident")}
         </summary>
         <div className="mt-3">
           <IncidentForm />
@@ -290,10 +297,10 @@ export default function Dashboard() {
 
       <ConfirmModal
         isOpen={showResetConfirm}
-        title="Reset this investigation?"
-        message="All data for this investigation — observations, test results, photos, and notes — will be permanently cleared. This cannot be undone."
-        confirmLabel="Clear Everything"
-        cancelLabel="Cancel"
+        title={t("dash_resetTitle2")}
+        message={t("dash_resetMsg")}
+        confirmLabel={t("reset_confirm")}
+        cancelLabel={t("cancel")}
         onConfirm={handleReset}
         onCancel={() => setShowResetConfirm(false)}
       />
