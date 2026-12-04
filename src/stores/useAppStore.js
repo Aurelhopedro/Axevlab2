@@ -18,6 +18,10 @@ export const useAppStore = create(
       // UI state
       darkMode: systemPrefersDark(),
 
+      // Language — default: Portuguese
+      language: "pt",
+      setLanguage: (lang) => set({ language: lang }),
+
       // Tests the classroom does not stock (set on the Course Setup screen or
       // by entering a class code). Hidden from the workflow on this device.
       disabledTests: DEFAULT_UNAVAILABLE_TESTS,
@@ -37,7 +41,6 @@ export const useAppStore = create(
       toggleDarkMode: () =>
         set((state) => {
           const next = !state.darkMode;
-          // Apply/remove dark class on <html> element
           if (next) {
             document.documentElement.classList.add("dark");
           } else {
@@ -61,8 +64,7 @@ export const useAppStore = create(
       name: "microid-app",
       partialize: (state) => ({
         darkMode: state.darkMode,
-        // Persist only an explicit choice; an untouched device keeps following
-        // DEFAULT_UNAVAILABLE_TESTS across releases.
+        language: state.language,
         ...(state.disabledTests !== DEFAULT_UNAVAILABLE_TESTS && { disabledTests: state.disabledTests }),
         poolOverride: state.poolOverride,
         answerKey: state.answerKey,
