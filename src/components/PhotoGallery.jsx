@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { Image, Camera, Trash2, BookOpen, FlaskConical, ChevronDown, ChevronUp, Search } from "lucide-react";
 import { useSessionStore } from "../stores/useSessionStore";
 import { useNavigate } from "react-router";
+import { useI18n } from "../hooks/useI18n";
 
-// Close an overlay (lightbox) on Escape while it is open
 function useEscapeToClose(active, onClose) {
   useEffect(() => {
     if (!active) return;
@@ -13,10 +13,7 @@ function useEscapeToClose(active, onClose) {
   }, [active, onClose]);
 }
 
-// ─── Reference gallery data (static, for learning) ────────────────────────────
-// Images sourced from Wikimedia Commons (CC BY-SA) and CDC PHIL (public domain)
 const referenceItems = [
-  // Staining
   { id: "gram-pos-coccus", category: "Staining", testName: "Gram Stain", label: "Gram+ Cocci", description: "Purple cocci in clusters (e.g., Staphylococcus)", photo: "/images/reference/gram-pos-coccus.jpg", credit: "Y Tambe, Wikimedia CC BY-SA 3.0" },
   { id: "gram-pos-rod", category: "Staining", testName: "Gram Stain", label: "Gram+ Rods", description: "Purple rods (e.g., Bacillus, Clostridium)", photo: "/images/reference/gram-pos-rod.jpg", credit: "Y Tambe, Wikimedia CC BY-SA 3.0" },
   { id: "gram-neg-rod", category: "Staining", testName: "Gram Stain", label: "Gram− Rods", description: "Pink/red rods (e.g., E. coli, Salmonella)", photo: "/images/reference/gram-neg-rod.jpg", credit: "Y Tambe, Wikimedia CC BY-SA 3.0" },
@@ -25,7 +22,6 @@ const referenceItems = [
   { id: "endospore-neg", category: "Staining", testName: "Endospore Stain", label: "Endospore Negative", description: "All cells pink/red — no green bodies visible", photo: "/images/reference/endospore-neg.png", credit: "AI-generated reference image" },
   { id: "acid-fast-pos", category: "Staining", testName: "Acid-Fast Stain", label: "Acid-Fast Positive", description: "Bright red bacilli against blue background", photo: "/images/reference/acid-fast-pos.jpg", credit: "CDC/Dr. George P. Kubica, public domain" },
   { id: "acid-fast-neg", category: "Staining", testName: "Acid-Fast Stain", label: "Acid-Fast Negative", description: "All cells blue — non-acid-fast organisms", photo: "/images/reference/acid-fast-neg.jpg", credit: "S. Nxumalo, Wikimedia CC BY-SA 4.0" },
-  // Media / biochemical
   { id: "blood-alpha", category: "Media", testName: "Blood Agar", label: "Alpha Hemolysis", description: "Greenish discoloration — partial RBC lysis", photo: "/images/reference/blood-alpha.jpg", credit: "A.K. Chaurasiya, Wikimedia CC BY-SA 4.0" },
   { id: "blood-beta", category: "Media", testName: "Blood Agar", label: "Beta Hemolysis", description: "Complete clear zone — total RBC lysis", photo: "/images/reference/blood-beta.jpg", credit: "HansN., Wikimedia CC BY-SA 3.0" },
   { id: "blood-gamma", category: "Media", testName: "Blood Agar", label: "Hemolysis Comparison", description: "Alpha, beta, and gamma hemolysis side by side", photo: "/images/reference/hemolysis-types.jpg", credit: "Y Tambe, Wikimedia CC BY-SA 3.0" },
@@ -37,7 +33,6 @@ const referenceItems = [
   { id: "oxidase-pos", category: "Enzymatic", testName: "Oxidase", label: "Oxidase Positive", description: "Dark blue/purple color within 10 seconds", photo: "/images/reference/oxidase-pos.jpg", credit: "A.K. Chaurasiya, Wikimedia CC BY-SA 4.0" },
 ];
 
-// ─── Result color chip ─────────────────────────────────────────────────────────
 function resultChip(result) {
   if (!result) return null;
   const r = String(result).toLowerCase();
@@ -47,13 +42,11 @@ function resultChip(result) {
   } else if (r === "negative" || r === "resistant" || r === "gamma") {
     cls = "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200";
   }
-  return (
-    <span className={`text-xs px-1.5 py-0.5 rounded font-medium capitalize ${cls}`}>{result}</span>
-  );
+  return <span className={`text-xs px-1.5 py-0.5 rounded font-medium capitalize ${cls}`}>{result}</span>;
 }
 
-// ─── Individual uploaded photo card ───────────────────────────────────────────
 function PhotoCard({ photoKey, photo }) {
+  const { t } = useI18n();
   const removeTestPhoto = useSessionStore((s) => s.removeTestPhoto);
   const updatePhotoCaption = useSessionStore((s) => s.updatePhotoCaption);
   const [editing, setEditing] = useState(false);
@@ -69,7 +62,6 @@ function PhotoCard({ photoKey, photo }) {
   return (
     <>
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800 flex flex-col">
-        {/* Thumbnail — tap to enlarge */}
         <div className="relative cursor-pointer" onClick={() => setLightbox(true)}>
           <img
             src={photo.dataUrl}
@@ -79,29 +71,25 @@ function PhotoCard({ photoKey, photo }) {
           />
           <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors flex items-center justify-center">
             <span className="opacity-0 hover:opacity-100 text-white text-xs font-medium bg-black/50 px-2 py-1 rounded-lg transition-opacity">
-              Tap to enlarge
+              {t("photo_tapEnlarge")}
             </span>
           </div>
-          {/* Remove button */}
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); removeTestPhoto(photoKey); }}
             className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 hover:bg-red-600 text-white transition-colors"
-            title="Remove photo"
-            aria-label="Remove photo"
+            title={t("photo_remove")}
+            aria-label={t("photo_remove")}
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Info */}
         <div className="p-2.5 flex-1 flex flex-col gap-1">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{photo.testName}</span>
             {resultChip(photo.recordedResult)}
           </div>
-
-          {/* Caption — tap to edit */}
           {editing ? (
             <div className="flex gap-1">
               <input
@@ -112,12 +100,8 @@ function PhotoCard({ photoKey, photo }) {
                 className="flex-1 text-xs rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-1.5 py-1 focus:ring-1 focus:ring-usafa-blue outline-none"
                 autoFocus
               />
-              <button
-                type="button"
-                onClick={saveCaption}
-                className="text-xs px-2 py-1 bg-usafa-blue text-white rounded"
-              >
-                Save
+              <button type="button" onClick={saveCaption} className="text-xs px-2 py-1 bg-usafa-blue text-white rounded">
+                {t("save")}
               </button>
             </div>
           ) : (
@@ -126,10 +110,9 @@ function PhotoCard({ photoKey, photo }) {
               onClick={() => { setDraft(photo.caption ?? ""); setEditing(true); }}
               className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 italic text-left w-full truncate transition-colors"
             >
-              📷 {photo.caption || "Tap to edit caption"}
+              📷 {photo.caption || t("photo_tapCaption")}
             </button>
           )}
-
           {photo.uploadedAt && (
             <p className="text-xs text-slate-300 dark:text-slate-600">
               {new Date(photo.uploadedAt).toLocaleString()}
@@ -138,12 +121,11 @@ function PhotoCard({ photoKey, photo }) {
         </div>
       </div>
 
-      {/* Lightbox */}
       {lightbox && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Photo: ${photo.testName}`}
+          aria-label={`${t("photo_myPhotos")}: ${photo.testName}`}
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
           onClick={() => setLightbox(false)}
         >
@@ -155,7 +137,7 @@ function PhotoCard({ photoKey, photo }) {
             {photo.caption && <p className="text-center text-white/70 text-xs mt-1 italic">{photo.caption}</p>}
             <button
               onClick={() => setLightbox(false)}
-              aria-label="Close photo viewer"
+              aria-label={t("photo_closeViewer")}
               className="absolute top-2 right-2 p-2 rounded-full bg-black/60 hover:bg-black/80 text-white transition-colors"
             >
               ✕
@@ -167,8 +149,8 @@ function PhotoCard({ photoKey, photo }) {
   );
 }
 
-// ─── Reference image card ─────────────────────────────────────────────────────
 function ReferenceCard({ item }) {
+  const { t } = useI18n();
   const [lightbox, setLightbox] = useState(false);
   useEscapeToClose(lightbox, () => setLightbox(false));
 
@@ -188,7 +170,6 @@ function ReferenceCard({ item }) {
         ) : (
           <div className="aspect-video rounded-t-xl border-b border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-700 flex flex-col items-center justify-center p-2">
             <p className="text-xs font-medium text-center text-slate-500 dark:text-slate-400">{item.label}</p>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">AI-generated image needed</p>
           </div>
         )}
         <div className="p-2">
@@ -201,12 +182,11 @@ function ReferenceCard({ item }) {
         </div>
       </div>
 
-      {/* Lightbox */}
       {lightbox && item.photo && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Reference photo: ${item.testName} — ${item.label}`}
+          aria-label={`${item.testName} — ${item.label}`}
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
           onClick={() => setLightbox(false)}
         >
@@ -217,7 +197,7 @@ function ReferenceCard({ item }) {
             {item.credit && <p className="text-center text-white/50 text-xs mt-1">{item.credit}</p>}
             <button
               onClick={() => setLightbox(false)}
-              aria-label="Close photo viewer"
+              aria-label={t("photo_closeViewer")}
               className="absolute top-2 right-2 p-2 rounded-full bg-black/60 hover:bg-black/80 text-white transition-colors"
             >
               ✕
@@ -229,8 +209,8 @@ function ReferenceCard({ item }) {
   );
 }
 
-// ─── Main component ────────────────────────────────────────────────────────────
 export default function PhotoGallery() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const testPhotos = useSessionStore((s) => s.testPhotos ?? {});
   const [showReference, setShowReference] = useState(false);
@@ -248,11 +228,10 @@ export default function PhotoGallery() {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      {/* ── My Lab Photos ─────────────────────────────────────── */}
       <div className="p-4 space-y-4">
         <div className="flex items-center gap-2">
           <Camera className="w-5 h-5 text-usafa-blue" />
-          <h2 className="font-semibold text-slate-900 dark:text-slate-100">My Lab Photos</h2>
+          <h2 className="font-semibold text-slate-900 dark:text-slate-100">{t("photo_myPhotos")}</h2>
           {hasPhotos && (
             <span className="ml-auto text-xs bg-usafa-blue text-white px-2 py-0.5 rounded-full font-medium">
               {uploadedPhotos.length}
@@ -267,24 +246,21 @@ export default function PhotoGallery() {
             ))}
           </div>
         ) : (
-          /* Empty state */
           <div className="flex flex-col items-center justify-center py-10 gap-3 text-center">
             <div className="w-16 h-16 rounded-full bg-usafa-blue/10 dark:bg-usafa-blue/20 flex items-center justify-center">
               <Camera className="w-7 h-7 text-usafa-blue dark:text-blue-400" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-800 dark:text-slate-100">No Photos Yet</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xs">
-                Add photos of your stains and test results as you work through the identification workflow.
-              </p>
+              <h3 className="font-semibold text-slate-800 dark:text-slate-100">{t("photo_noPhotos")}</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xs">{t("photo_noPhotosDesc")}</p>
             </div>
             <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-xs text-amber-800 dark:text-amber-200 max-w-xs text-left">
-              <p className="font-semibold mb-1">📸 How to add photos:</p>
+              <p className="font-semibold mb-1">{t("photo_howToAdd")}</p>
               <ol className="list-decimal list-inside space-y-0.5">
-                <li>Go to the <strong>Workflow</strong> tab</li>
-                <li>In Phase 1, add a photo of your Gram stain</li>
-                <li>In Phase 3, tap the camera icon on any recorded test</li>
-                <li>Photos appear here and are included in your export</li>
+                <li>{t("photo_step1")}</li>
+                <li>{t("photo_step2")}</li>
+                <li>{t("photo_step3")}</li>
+                <li>{t("photo_step4")}</li>
               </ol>
             </div>
             <button
@@ -292,24 +268,22 @@ export default function PhotoGallery() {
               className="flex items-center gap-2 px-5 py-2.5 bg-usafa-blue hover:bg-usafa-blue-light text-white rounded-xl text-sm font-medium transition-colors"
             >
               <FlaskConical className="w-4 h-4" />
-              Go to Workflow
+              {t("photo_goToWorkflow")}
             </button>
           </div>
         )}
       </div>
 
-      {/* Divider */}
       <div className="border-t border-slate-200 dark:border-slate-700 mx-4" />
 
-      {/* ── Reference Gallery (collapsible) ───────────────────── */}
       <div className="p-4 space-y-3">
         <button
           onClick={() => setShowReference((v) => !v)}
           className="w-full flex items-center gap-2 text-left"
         >
           <BookOpen className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-          <span className="font-medium text-slate-700 dark:text-slate-300 text-sm">Reference Photo Guide</span>
-          <span className="text-xs text-slate-400 ml-1">(what each result looks like)</span>
+          <span className="font-medium text-slate-700 dark:text-slate-300 text-sm">{t("photo_referenceGuide")}</span>
+          <span className="text-xs text-slate-400 ml-1">{t("photo_whatResultsLook")}</span>
           <span className="ml-auto text-slate-400">
             {showReference ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </span>
@@ -317,26 +291,23 @@ export default function PhotoGallery() {
 
         {showReference && (
           <div className="space-y-3">
-            {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
               <input
                 type="text"
                 value={refSearch}
                 onChange={(e) => setRefSearch(e.target.value)}
-                placeholder="Search tests…"
+                placeholder={t("photo_searchTests")}
                 className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-xs focus:ring-2 focus:ring-usafa-blue outline-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {filteredRef.map((item) => (
-                <ReferenceCard key={item.id} item={item} />
-              ))}
+              {filteredRef.map((item) => <ReferenceCard key={item.id} item={item} />)}
             </div>
             {filteredRef.length === 0 && (
               <div className="text-center py-8 text-slate-400">
                 <Image className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                <p className="text-xs">No matches for "{refSearch}"</p>
+                <p className="text-xs">{t("photo_noMatchRef")} "{refSearch}"</p>
               </div>
             )}
           </div>
