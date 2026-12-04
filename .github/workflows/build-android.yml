@@ -19,7 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Java 17 — antes do Node para o SDK Android não reclamar
+      # 2. Java 17
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -60,38 +60,36 @@ jobs:
           cmdline-tools-version: 11076708
           packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
 
-      # 8. Adicionar plataforma Android se o módulo app/ não existir
-      - name: Add Android platform (if missing)
+      # 8. Garantir plataforma Android completa
+      #    O repo tem android/ mas sem app/ — Capacitor recusa cap add se a pasta
+      #    existir. Solução: apagar android/ e recriar tudo do zero com cap add.
+      - name: Rebuild Android platform from scratch
         run: |
           if [ ! -d "android/app" ]; then
-            echo "android/app/ not found — running: npx cap add android"
+            echo "android/app/ missing — removing stale android/ and re-adding platform"
+            rm -rf android/
             npx cap add android
           else
-            echo "android/app/ already present, skipping cap add"
+            echo "android/app/ present — skipping platform rebuild"
           fi
 
-      # 9. Capacitor sync (copia dist/ para android/app/src/main/assets/public)
+      # 9. Capacitor sync
       - name: Capacitor sync (android)
         run: npx cap sync android
 
-      # 10. Gradle wrapper — o gradle-wrapper.jar não está no repo (ignorado pelo
-      #     .gitignore do Capacitor). Instala o Gradle 8.6 via download e usa-o para
-      #     regenerar o wrapper JAR oficial antes de qualquer chamada ao ./gradlew.
+      # 10. Restaurar gradle-wrapper.jar (não está no repo)
       - name: Restore gradle-wrapper.jar
         run: |
           GRADLE_VERSION="8.6"
           WRAPPER_JAR="android/gradle/wrapper/gradle-wrapper.jar"
 
           if [ ! -f "$WRAPPER_JAR" ]; then
+            echo "Downloading Gradle ${GRADLE_VERSION}..."
             mkdir -p /tmp/gradle-install
             curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
               -o /tmp/gradle-install/gradle.zip
             unzip -q /tmp/gradle-install/gradle.zip -d /tmp/gradle-install/
             GRADLE_BIN=$(find /tmp/gradle-install -name "gradle" -type f | head -1)
-            if [ -z "$GRADLE_BIN" ]; then
-              echo "ERROR: gradle binary not found after download"
-              exit 1
-            fi
             chmod +x "$GRADLE_BIN"
             mkdir -p android/gradle/wrapper
             cd android
@@ -100,11 +98,10 @@ jobs:
           fi
 
           if [ ! -f "$WRAPPER_JAR" ]; then
-            echo "ERROR: gradle-wrapper.jar still missing after wrapper task"
+            echo "ERROR: gradle-wrapper.jar still missing"
             exit 1
           fi
-          echo "gradle-wrapper.jar restored successfully:"
-          ls -lh "$WRAPPER_JAR"
+          echo "OK: $(ls -lh $WRAPPER_JAR)"
 
       # 11. Gradle wrapper executável
       - name: Make gradlew executable
