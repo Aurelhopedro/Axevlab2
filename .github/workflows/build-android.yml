@@ -15,74 +15,46 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # ------------------------------------------------------------------ #
       # 1. Checkout
-      # ------------------------------------------------------------------ #
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ------------------------------------------------------------------ #
       # 2. Node.js 20
-      # ------------------------------------------------------------------ #
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      # ------------------------------------------------------------------ #
-      # 3. Install JS dependencies
-      #    npm install em vez de npm ci para tolerar lock file desactualizado
-      # ------------------------------------------------------------------ #
+      # 3. Instalar dependências
+      #    npm install tolera lock file desactualizado sem precisar de push
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-fund --prefer-offline || npm install --no-fund
 
-      # ------------------------------------------------------------------ #
-      # 4. Actualizar o package-lock.json no repositório (evita erro futuro)
-      # ------------------------------------------------------------------ #
-      - name: Update package-lock.json
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet package-lock.json; then
-            git add package-lock.json
-            git commit -m "chore: actualizar package-lock.json [skip ci]"
-            git push
-          fi
-
-      # ------------------------------------------------------------------ #
-      # 5. Build React / Vite para produção
-      # ------------------------------------------------------------------ #
+      # 4. Build React / Vite
       - name: Build React app (production)
         env:
           CAPACITOR_BUILD: 'true'
         run: npm run build
 
-      # ------------------------------------------------------------------ #
-      # 6. Verificar dist/
-      # ------------------------------------------------------------------ #
+      # 5. Verificar dist/
       - name: Verify dist/ output
         run: |
           if [ ! -d "dist" ]; then
-            echo "ERROR: dist/ directory not found after build."
+            echo "ERROR: dist/ not found after build."
             exit 1
           fi
           echo "dist/ contents:"
           ls -lh dist/
-          echo "Total size:"
           du -sh dist/
 
-      # ------------------------------------------------------------------ #
-      # 7. Java 17
-      # ------------------------------------------------------------------ #
+      # 6. Java 17
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      # ------------------------------------------------------------------ #
-      # 8. Android SDK
-      # ------------------------------------------------------------------ #
+      # 7. Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
@@ -93,22 +65,16 @@ jobs:
             "build-tools;34.0.0" \
             "platform-tools"
 
-      # ------------------------------------------------------------------ #
-      # 9. Capacitor sync
-      # ------------------------------------------------------------------ #
+      # 8. Capacitor sync
       - name: Capacitor sync (android)
         run: npx cap sync android
 
-      # ------------------------------------------------------------------ #
-      # 10. Gradle wrapper permissions
-      # ------------------------------------------------------------------ #
+      # 9. Gradle wrapper
       - name: Make gradlew executable
         working-directory: android
         run: chmod +x gradlew
 
-      # ------------------------------------------------------------------ #
-      # 11. Cache Gradle
-      # ------------------------------------------------------------------ #
+      # 10. Cache Gradle
       - name: Cache Gradle packages
         uses: actions/cache@v4
         with:
@@ -119,16 +85,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      # ------------------------------------------------------------------ #
-      # 12. Build debug APK
-      # ------------------------------------------------------------------ #
+      # 11. Build debug APK
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
-      # ------------------------------------------------------------------ #
-      # 13. Localizar APK
-      # ------------------------------------------------------------------ #
+      # 12. Localizar APK
       - name: Locate APK
         id: find_apk
         run: |
@@ -140,23 +102,17 @@ jobs:
           fi
           echo "APK found: $APK_PATH"
           echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
-          APK_SIZE=$(du -sh "$APK_PATH" | cut -f1)
-          echo "APK size: $APK_SIZE"
+          du -sh "$APK_PATH"
 
-      # ------------------------------------------------------------------ #
-      # 14. Renomear APK
-      # ------------------------------------------------------------------ #
+      # 13. Renomear APK
       - name: Rename APK
         run: |
           mkdir -p artifacts
           cp "${{ steps.find_apk.outputs.apk_path }}" \
              "artifacts/MicroIDLabGuide-debug-${{ github.run_number }}.apk"
-          echo "Artifact ready:"
           ls -lh artifacts/
 
-      # ------------------------------------------------------------------ #
-      # 15. Upload APK como artefacto
-      # ------------------------------------------------------------------ #
+      # 14. Upload artefacto
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -165,13 +121,10 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-      # ------------------------------------------------------------------ #
-      # 16. Resumo
-      # ------------------------------------------------------------------ #
+      # 15. Resumo
       - name: Build summary
         run: |
           echo "## Build complete" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Item | Value |" >> $GITHUB_STEP_SUMMARY
           echo "|------|-------|" >> $GITHUB_STEP_SUMMARY
           echo "| APK | MicroIDLabGuide-debug-${{ github.run_number }}.apk |" >> $GITHUB_STEP_SUMMARY
@@ -180,5 +133,4 @@ jobs:
           echo "| Node | 20 |" >> $GITHUB_STEP_SUMMARY
           echo "| Java | 17 |" >> $GITHUB_STEP_SUMMARY
           echo "| Android SDK | 34 |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
           echo "Download the APK from the **Artifacts** section above." >> $GITHUB_STEP_SUMMARY
