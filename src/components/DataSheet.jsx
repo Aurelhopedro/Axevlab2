@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 import { useSessionStore } from "../stores/useSessionStore";
 import { organisms } from "../data/organisms";
 import { tests } from "../data/tests";
+import { useI18n } from "../hooks/useI18n";
 import Card from "./shared/Card";
 import Badge from "./shared/Badge";
 import { ClipboardList, CheckCircle2, Circle, ArrowRight } from "lucide-react";
@@ -26,33 +27,32 @@ function ResultCell({ result }) {
     ? "text-red-700 dark:text-red-400"
     : "text-amber-700 dark:text-amber-400";
   return (
-    <span className={`font-medium capitalize text-sm ${colorClass}`}>
-      {result}
-    </span>
+    <span className={`font-medium capitalize text-sm ${colorClass}`}>{result}</span>
   );
 }
 
 export default function DataSheet() {
   const navigate = useNavigate();
-  const cadetName = useSessionStore((s) => s.cadetName);
-  const labSection = useSessionStore((s) => s.labSection);
-  const cultureNumber = useSessionStore((s) => s.cultureNumber);
-  const incident = useSessionStore((s) => s.incident);
-  const gramStain = useSessionStore((s) => s.gramStain);
-  const endosporeResult = useSessionStore((s) => s.endosporeResult);
-  const acidFastResult = useSessionStore((s) => s.acidFastResult);
-  const capsuleResult = useSessionStore((s) => s.capsuleResult);
-  const colonyMorphology = useSessionStore((s) => s.colonyMorphology);
-  const testResults = useSessionStore((s) => s.testResults);
-  const proposedOrganismId = useSessionStore((s) => s.proposedOrganismId);
-  const customOrganismName = useSessionStore((s) => s.customOrganismName);
-  const identificationConfirmed = useSessionStore((s) => s.identificationConfirmed);
-  const identificationConfidence = useSessionStore((s) => s.identificationConfidence);
+  const { t } = useI18n();
 
-  const proposedOrg = proposedOrganismId ? organisms.find((o) => o.id === proposedOrganismId) : null;
+  const cadetName              = useSessionStore((s) => s.cadetName);
+  const labSection             = useSessionStore((s) => s.labSection);
+  const cultureNumber          = useSessionStore((s) => s.cultureNumber);
+  const incident               = useSessionStore((s) => s.incident);
+  const gramStain              = useSessionStore((s) => s.gramStain);
+  const endosporeResult        = useSessionStore((s) => s.endosporeResult);
+  const acidFastResult         = useSessionStore((s) => s.acidFastResult);
+  const capsuleResult          = useSessionStore((s) => s.capsuleResult);
+  const colonyMorphology       = useSessionStore((s) => s.colonyMorphology);
+  const testResults            = useSessionStore((s) => s.testResults);
+  const proposedOrganismId     = useSessionStore((s) => s.proposedOrganismId);
+  const customOrganismName     = useSessionStore((s) => s.customOrganismName);
+  const identificationConfirmed= useSessionStore((s) => s.identificationConfirmed);
+  const identificationConfidence=useSessionStore((s) => s.identificationConfidence);
+
+  const proposedOrg  = proposedOrganismId ? organisms.find((o) => o.id === proposedOrganismId) : null;
   const proposedName = proposedOrg?.name || customOrganismName;
 
-  // Empty state — no investigation started
   if (!cadetName && !incident?.scenario) {
     return (
       <div className="flex flex-col items-center justify-center min-h-full gap-4 p-8 text-center">
@@ -60,46 +60,42 @@ export default function DataSheet() {
           <ClipboardList className="w-8 h-8 text-usafa-blue dark:text-blue-400" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">No Data to Display</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xs">
-            Your data sheet will populate automatically as you work through the identification workflow.
-          </p>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("ds_noData")}</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xs">{t("ds_noDataDesc")}</p>
         </div>
         <button
           onClick={() => navigate("/dashboard")}
           className="flex items-center gap-2 px-5 py-2.5 bg-usafa-blue hover:bg-usafa-blue-light text-white rounded-xl text-sm font-medium transition-colors"
         >
-          Start New Investigation <ArrowRight className="w-4 h-4" />
+          {t("ds_startNew")} <ArrowRight className="w-4 h-4" />
         </button>
       </div>
     );
   }
 
-  // Group tests by category for data sheet display
   const morphTests = [
-    { label: "Gram Reaction", value: gramStain.reaction },
-    { label: "Cell Shape", value: gramStain.shape },
-    { label: "Arrangement", value: gramStain.arrangement },
-    { label: "Endospore", value: endosporeResult },
-    { label: "Acid-Fast", value: acidFastResult },
-    { label: "Capsule", value: capsuleResult },
-    { label: "Notes", value: gramStain.notes },
+    { label: t("ds_gramReaction"),  value: gramStain.reaction },
+    { label: t("ds_cellShape"),     value: gramStain.shape },
+    { label: t("ds_arrangement"),   value: gramStain.arrangement },
+    { label: t("ds_endospore"),     value: endosporeResult },
+    { label: t("ds_acidFast"),      value: acidFastResult },
+    { label: t("ds_capsule"),       value: capsuleResult },
+    { label: t("ds_notes"),         value: gramStain.notes },
   ];
 
   const culturalTests = [
-    { label: "Colony Size", value: colonyMorphology.size },
-    { label: "Colony Shape", value: colonyMorphology.shape },
-    { label: "Margin", value: colonyMorphology.margin },
-    { label: "Elevation", value: colonyMorphology.elevation },
-    { label: "Pigment", value: colonyMorphology.pigment },
-    { label: "Opacity", value: colonyMorphology.opacity },
-    { label: "Texture", value: colonyMorphology.surfaceTexture },
-    { label: "Growth Medium", value: colonyMorphology.growthMedium },
+    { label: t("ds_colonySize"),    value: colonyMorphology.size },
+    { label: t("ds_colonyShape"),   value: colonyMorphology.shape },
+    { label: t("ds_margin"),        value: colonyMorphology.margin },
+    { label: t("ds_elevation"),     value: colonyMorphology.elevation },
+    { label: t("ds_pigment"),       value: colonyMorphology.pigment },
+    { label: t("ds_opacity"),       value: colonyMorphology.opacity },
+    { label: t("ds_texture"),       value: colonyMorphology.surfaceTexture },
+    { label: t("ds_growthMedium"),  value: colonyMorphology.growthMedium },
   ];
 
-  // All biochemical tests with results
   const bioTests = Object.entries(testResults).map(([testId, entry]) => {
-    const testDef = tests.find((t) => t.id === testId);
+    const testDef = tests.find((tt) => tt.id === testId);
     return { label: testDef?.name || testId, result: entry.result, notes: entry.notes, recordedAt: entry.recordedAt };
   });
 
@@ -134,39 +130,37 @@ export default function DataSheet() {
 
   return (
     <div className="p-4 max-w-2xl mx-auto space-y-5">
-      {/* Header */}
       <Card>
         <div className="flex items-center gap-2 mb-3">
           <ClipboardList className="w-5 h-5 text-usafa-blue" />
-          <h1 className="font-bold text-slate-900 dark:text-slate-100">Unknown ID Data Sheet</h1>
+          <h1 className="font-bold text-slate-900 dark:text-slate-100">{t("ds_title")}</h1>
         </div>
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Cadet Name</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t("ds_cadetName")}</p>
             <p className="font-medium text-slate-900 dark:text-slate-100">{cadetName || "—"}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Lab Section</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t("ds_labSection")}</p>
             <p className="font-medium text-slate-900 dark:text-slate-100">{labSection || "—"}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Culture Number</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t("ds_cultureNumber")}</p>
             <p className="font-medium text-slate-900 dark:text-slate-100">{cultureNumber || "—"}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Date</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t("ds_date")}</p>
             <p className="font-medium text-slate-900 dark:text-slate-100">{new Date().toLocaleDateString()}</p>
           </div>
           {incident.scenario && (
             <div className="col-span-2">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Incident Scenario</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t("ds_incident")}</p>
               <p className="text-sm text-slate-700 dark:text-slate-300">{incident.scenario}</p>
             </div>
           )}
         </div>
       </Card>
 
-      {/* Final ID */}
       {proposedName && (
         <Card className={identificationConfirmed ? "border-green-300 dark:border-green-700" : ""}>
           <div className="flex items-center gap-2 mb-2">
@@ -174,38 +168,33 @@ export default function DataSheet() {
               ? <CheckCircle2 className="w-5 h-5 text-green-500" />
               : <Circle className="w-5 h-5 text-slate-300 dark:text-slate-600" />}
             <span className="font-semibold text-slate-900 dark:text-slate-100">
-              {identificationConfirmed ? "Confirmed Identification" : "Proposed Identification"}
+              {identificationConfirmed ? t("ds_confirmedId") : t("ds_proposedId")}
             </span>
           </div>
           <p className="text-lg font-bold italic text-usafa-blue dark:text-blue-400">{proposedName}</p>
           <div className="flex flex-wrap gap-2 mt-2">
             {proposedOrg && <Badge variant={`bsl${proposedOrg.bslLevel}`}>BSL-{proposedOrg.bslLevel}</Badge>}
-            {customOrganismName && !proposedOrg && <Badge variant="info">Write-in ID</Badge>}
+            {customOrganismName && !proposedOrg && <Badge variant="info">{t("ds_writeInId")}</Badge>}
             {identificationConfidence && (
               <Badge variant={identificationConfidence === "high" ? "positive" : identificationConfidence === "medium" ? "variable" : "critical"}>
-                {identificationConfidence} confidence
+                {identificationConfidence} {t("ds_confidence")}
               </Badge>
             )}
           </div>
         </Card>
       )}
 
-      {/* Morphological section */}
-      <Section title="Morphological Characteristics" rows={morphTests.filter((r) => r.value)} />
+      <Section title={t("ds_morphSection")} rows={morphTests.filter((r) => r.value)} />
 
-      {/* Cultural characteristics */}
       {culturalTests.some((r) => r.value) && (
-        <Section title="Cultural Characteristics" rows={culturalTests.filter((r) => r.value)} />
+        <Section title={t("ds_culturalSection")} rows={culturalTests.filter((r) => r.value)} />
       )}
 
-      {/* Biochemical tests */}
       {bioTests.length > 0
-        ? <Section title="Biochemical / Physiological Characteristics" rows={bioTests} />
+        ? <Section title={t("ds_bioSection")} rows={bioTests} />
         : (
           <Card>
-            <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-4">
-              No biochemical tests recorded yet. Complete Phase 3 in the Workflow tab.
-            </p>
+            <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-4">{t("ds_noBioTests")}</p>
           </Card>
         )
       }
