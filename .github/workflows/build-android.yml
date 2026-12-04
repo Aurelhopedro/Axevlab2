@@ -26,7 +26,6 @@ jobs:
           node-version: '20'
 
       # 3. Instalar dependências
-      #    npm install tolera lock file desactualizado sem precisar de push
       - name: Install dependencies
         run: npm install --no-fund --prefer-offline || npm install --no-fund
 
@@ -54,16 +53,15 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # 7. Android SDK
+      # 7. Android SDK — setup-android@v3 instala automaticamente
+      #    platforms;android-34, build-tools;34.0.0 e platform-tools.
+      #    Não chamar sdkmanager manualmente para evitar conflitos com
+      #    a versão de cmdline-tools fornecida pelo runner.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK components
-        run: |
-          sdkmanager --install \
-            "platforms;android-34" \
-            "build-tools;34.0.0" \
-            "platform-tools"
+        with:
+          cmdline-tools-version: 11076708
+          packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
 
       # 8. Capacitor sync
       - name: Capacitor sync (android)
