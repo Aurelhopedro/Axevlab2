@@ -4,6 +4,7 @@ import { useAppStore } from "../../stores/useAppStore";
 import { organisms as allOrganisms } from "../../data/organisms";
 import { tests, flowchartTestOrder } from "../../data/tests";
 import { compressImage } from "../../utils/photoUtils";
+import { useI18n } from "../../hooks/useI18n";
 import Card from "../shared/Card";
 import Badge from "../shared/Badge";
 import InterpretationModal from "./InterpretationModal";
@@ -15,24 +16,20 @@ import {
   XCircle, Info, Lightbulb, BookOpen, Camera, Trash2, Loader2, GitBranch
 } from "lucide-react";
 
-// Discrimination badge
 function DiscBadge({ label }) {
   if (!label) return null;
   const cfg = {
-    high: { variant: "high", icon: "⬆", text: "High discrimination" },
-    medium: { variant: "medium", icon: "→", text: "Medium discrimination" },
-    low: { variant: "low", icon: "↓", text: "Low discrimination" },
+    high:   { variant: "high",   icon: "⬆", textPt: "Alta discriminação",   textEn: "High discrimination"   },
+    medium: { variant: "medium", icon: "→", textPt: "Média discriminação",   textEn: "Medium discrimination" },
+    low:    { variant: "low",    icon: "↓", textPt: "Baixa discriminação",   textEn: "Low discrimination"    },
   };
   const c = cfg[label] || cfg.low;
-  return <Badge variant={c.variant}>{c.icon} {c.text}</Badge>;
+  const { lang } = useI18n();
+  return <Badge variant={c.variant}>{c.icon} {lang === "pt" ? c.textPt : c.textEn}</Badge>;
 }
 
-// Result button row
 function ResultSelector({ options, value, onChange }) {
-  // Options can be string[] or [{value, label}]
-  const normalized = options.map((o) =>
-    typeof o === "string" ? { value: o, label: o } : o
-  );
+  const normalized = options.map((o) => typeof o === "string" ? { value: o, label: o } : o);
   return (
     <div className="flex flex-wrap gap-2">
       {normalized.map((opt) => (
@@ -57,56 +54,39 @@ function ResultSelector({ options, value, onChange }) {
   );
 }
 
-// KIA compound result entry
 function KIAEntry({ value, onChange }) {
+  const { t } = useI18n();
   const current = value && typeof value === "object" ? value : {};
-  const update = (field, val) => onChange({ ...current, [field]: val });
-
+  const update  = (field, val) => onChange({ ...current, [field]: val });
   return (
     <div className="space-y-3 border-l-2 border-usafa-blue pl-3">
       <div>
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Slant color</p>
-        <ResultSelector
-          options={["acid", "alkaline"]}
-          value={current.slant}
-          onChange={(v) => update("slant", v)}
-        />
+        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t("p3_slantColor")}</p>
+        <ResultSelector options={[{ value: "acid", label: t("p3_acid") }, { value: "alkaline", label: t("p3_alkaline") }]} value={current.slant} onChange={(v) => update("slant", v)} />
       </div>
       <div>
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Butt color</p>
-        <ResultSelector
-          options={["acid", "alkaline"]}
-          value={current.butt}
-          onChange={(v) => update("butt", v)}
-        />
+        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t("p3_buttColor")}</p>
+        <ResultSelector options={[{ value: "acid", label: t("p3_acid") }, { value: "alkaline", label: t("p3_alkaline") }]} value={current.butt} onChange={(v) => update("butt", v)} />
       </div>
       <div>
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Gas production</p>
-        <ResultSelector
-          options={["positive", "negative"]}
-          value={current.gas}
-          onChange={(v) => update("gas", v)}
-        />
+        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t("p3_gasProduction")}</p>
+        <ResultSelector options={[{ value: "positive", label: t("p1_positive") }, { value: "negative", label: t("p1_negative") }]} value={current.gas} onChange={(v) => update("gas", v)} />
       </div>
       <div>
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">H₂S production</p>
-        <ResultSelector
-          options={["positive", "negative"]}
-          value={current.h2s}
-          onChange={(v) => update("h2s", v)}
-        />
+        <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t("p3_h2sProduction")}</p>
+        <ResultSelector options={[{ value: "positive", label: t("p1_positive") }, { value: "negative", label: t("p1_negative") }]} value={current.h2s} onChange={(v) => update("h2s", v)} />
       </div>
     </div>
   );
 }
 
-// ─── Photo upload sub-component ───────────────────────────────────────────────
 function TestPhotoUpload({ testId, testName, recordedResult }) {
+  const { t } = useI18n();
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
-  const photo = useSessionStore((s) => s.testPhotos?.[testId]);
-  const uploadTestPhoto = useSessionStore((s) => s.uploadTestPhoto);
-  const removeTestPhoto = useSessionStore((s) => s.removeTestPhoto);
+  const photo              = useSessionStore((s) => s.testPhotos?.[testId]);
+  const uploadTestPhoto    = useSessionStore((s) => s.uploadTestPhoto);
+  const removeTestPhoto    = useSessionStore((s) => s.removeTestPhoto);
   const updatePhotoCaption = useSessionStore((s) => s.updatePhotoCaption);
   const [editingCaption, setEditingCaption] = useState(false);
   const [captionDraft, setCaptionDraft] = useState(photo?.caption ?? "");
@@ -121,7 +101,7 @@ function TestPhotoUpload({ testId, testName, recordedResult }) {
       uploadTestPhoto(testId, dataUrl, defaultCaption, testName, recordedResult);
       setCaptionDraft(defaultCaption);
     } catch (err) {
-      useSessionStore.setState({ photoError: err?.message || "That photo could not be processed. Try a JPG/PNG or take a new photo." });
+      useSessionStore.setState({ photoError: err?.message || t("p1_photoError") });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -139,7 +119,7 @@ function TestPhotoUpload({ testId, testName, recordedResult }) {
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-usafa-blue hover:text-usafa-blue dark:hover:border-blue-500 dark:hover:text-blue-400 transition-colors"
         >
           {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
-          {uploading ? "Uploading…" : "Add bench photo"}
+          {uploading ? t("p1_uploading") : t("p3_addBenchPhoto")}
         </button>
       </div>
     );
@@ -153,13 +133,12 @@ function TestPhotoUpload({ testId, testName, recordedResult }) {
           type="button"
           onClick={() => removeTestPhoto(testId)}
           className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 hover:bg-red-600 text-white transition-colors"
-          title="Remove photo"
-          aria-label="Remove photo"
+          title={t("photo_remove")}
+          aria-label={t("photo_remove")}
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       </div>
-      {/* Caption */}
       {editingCaption ? (
         <div className="flex gap-1.5">
           <input
@@ -170,39 +149,36 @@ function TestPhotoUpload({ testId, testName, recordedResult }) {
             className="flex-1 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-2 py-1 focus:ring-2 focus:ring-usafa-blue outline-none"
             autoFocus
           />
-          <button type="button" onClick={() => { updatePhotoCaption(testId, captionDraft); setEditingCaption(false); }} className="text-xs px-2 py-1 bg-usafa-blue text-white rounded-lg">Save</button>
+          <button type="button" onClick={() => { updatePhotoCaption(testId, captionDraft); setEditingCaption(false); }} className="text-xs px-2 py-1 bg-usafa-blue text-white rounded-lg">{t("save")}</button>
         </div>
       ) : (
         <button type="button" onClick={() => { setCaptionDraft(photo.caption); setEditingCaption(true); }} className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 italic text-left w-full truncate transition-colors">
-          📷 {photo.caption || "Tap to add caption"}
+          📷 {photo.caption || t("photo_tapCaption")}
         </button>
       )}
     </div>
   );
 }
 
-// Single test card
 function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
-  const [expanded, setExpanded] = useState(false);
-  const [interpOpen, setInterpOpen] = useState(false);
-  // Manual override state (shown after guided interpretation, or for tests without interp)
+  const { t } = useI18n();
+  const [expanded, setExpanded]       = useState(false);
+  const [interpOpen, setInterpOpen]   = useState(false);
   const [manualResult, setManualResult] = useState(recorded?.result ?? null);
-  const [notes, setNotes] = useState(recorded?.notes ?? "");
+  const [notes, setNotes]             = useState(recorded?.notes ?? "");
   const [showManualOverride, setShowManualOverride] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   const hasInterpretation = !!test.interpretationQuestion;
-  const isCompound = test.id === "kia";
-  const hasResult = recorded !== undefined;
+  const isCompound        = test.id === "kia";
+  const hasResult         = recorded !== undefined;
 
-  // Called by InterpretationModal when cadet finishes the guided flow
   const handleInterpRecord = (derivedResult) => {
     onRecord(test.id, derivedResult, "");
     setInterpOpen(false);
     setShowManualOverride(false);
   };
 
-  // Called by manual override save button
   const handleManualSave = () => {
     if (manualResult === null) return;
     onRecord(test.id, manualResult, notes);
@@ -214,11 +190,7 @@ function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
       ? "border-green-400 dark:border-green-600 bg-green-50 dark:bg-green-950/30"
       : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"}`}>
 
-      {/* Header row */}
-      <div
-        className="flex items-center gap-3 p-3 cursor-pointer"
-        onClick={() => setExpanded((v) => !v)}
-      >
+      <div className="flex items-center gap-3 p-3 cursor-pointer" onClick={() => setExpanded((v) => !v)}>
         <div className="flex-shrink-0">
           {hasResult
             ? <CheckCircle2 className="w-5 h-5 text-green-500" />
@@ -230,22 +202,20 @@ function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
             {ranking && <DiscBadge label={ranking.label} />}
             {hasInterpretation && !hasResult && (
               <span className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-full px-2 py-0.5">
-                <BookOpen className="w-3 h-3" /> Guided
+                <BookOpen className="w-3 h-3" /> {t("p3_guided")}
               </span>
             )}
           </div>
           {hasResult && (
             <p className="text-xs text-green-700 dark:text-green-300 mt-0.5">
-              Result:{" "}
+              {t("p3_result")}{" "}
               <span className="font-medium capitalize">
                 {typeof recorded.result === "object"
                   ? Object.entries(recorded.result).map(([k, v]) => `${k}: ${v}`).join(", ")
                   : recorded.result}
               </span>
               {recorded.recordedAt && (
-                <span className="ml-2 text-slate-400">
-                  {new Date(recorded.recordedAt).toLocaleDateString()}
-                </span>
+                <span className="ml-2 text-slate-400">{new Date(recorded.recordedAt).toLocaleDateString()}</span>
               )}
             </p>
           )}
@@ -253,42 +223,34 @@ function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
         <ChevronDown className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
       </div>
 
-      {/* Expanded body */}
       {expanded && (
         <div className="px-3 pb-3 space-y-3 border-t border-slate-100 dark:border-slate-700 pt-3">
-          {/* Quick ref */}
           <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 rounded-lg px-2 py-1.5">
             🔬 {test.quickRef}
           </p>
 
-          {/* ── TESTS WITH GUIDED INTERPRETATION ─────────────────────── */}
           {hasInterpretation && !hasResult && !showManualOverride && (
             <div className="space-y-2">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                This test requires guided interpretation — walk through your observations step by step.
-              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t("p3_guidedDesc")}</p>
               <button
                 type="button"
                 onClick={() => setInterpOpen(true)}
                 className="w-full flex items-center justify-center gap-2 py-2.5 bg-usafa-blue hover:bg-usafa-blue-light text-white rounded-lg text-sm font-medium transition-colors"
               >
-                <BookOpen className="w-4 h-4" />
-                Interpret & Record
+                <BookOpen className="w-4 h-4" /> {t("p3_interpretRecord")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowManualOverride(true)}
                 className="w-full py-1.5 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-colors"
               >
-                Skip guided mode → enter result manually
+                {t("p3_skipGuided")}
               </button>
             </div>
           )}
 
-          {/* ── RECORDED RESULT + ACTIONS ─────────────────────────────── */}
           {hasResult && !showManualOverride && (
             <div className="space-y-2">
-              {/* Photo upload */}
               <TestPhotoUpload
                 testId={test.id}
                 testName={test.name}
@@ -296,8 +258,6 @@ function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
                   ? Object.entries(recorded.result).map(([k, v]) => `${k}: ${v}`).join(", ")
                   : recorded?.result}
               />
-
-              {/* First principle */}
               {test.firstPrinciple && (
                 <div className="flex items-start gap-2 p-2 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-lg">
                   <Lightbulb className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
@@ -311,87 +271,70 @@ function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
                     onClick={() => setInterpOpen(true)}
                     className="flex-1 py-2 text-xs font-medium border-2 border-usafa-blue text-usafa-blue dark:text-blue-400 dark:border-blue-600 rounded-lg hover:bg-usafa-blue/5 transition-colors"
                   >
-                    Re-interpret
+                    {t("p3_reinterpret")}
                   </button>
                 )}
                 <button
                   type="button"
-                  onClick={() => {
-                    setManualResult(recorded?.result ?? null);
-                    setNotes(recorded?.notes ?? "");
-                    setShowManualOverride(true);
-                  }}
+                  onClick={() => { setManualResult(recorded?.result ?? null); setNotes(recorded?.notes ?? ""); setShowManualOverride(true); }}
                   className="flex-1 py-2 text-xs font-medium border-2 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 rounded-lg hover:border-slate-400 transition-colors"
                 >
-                  Manual Override
+                  {t("p3_manualOverride")}
                 </button>
               </div>
-              {/* Remove test result */}
               {!confirmRemove ? (
                 <button
                   type="button"
                   onClick={() => setConfirmRemove(true)}
                   className="w-full py-1.5 text-xs text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
                 >
-                  Remove this test
+                  {t("p3_removeTest")}
                 </button>
               ) : (
                 <div className="flex items-center gap-2 p-2 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg">
-                  <p className="flex-1 text-xs text-red-700 dark:text-red-300">Remove this result? Candidates will be recalculated.</p>
-                  <button type="button" onClick={() => setConfirmRemove(false)} className="px-2 py-1 text-xs border border-slate-300 dark:border-slate-600 rounded-lg text-slate-600 dark:text-slate-400">Cancel</button>
-                  <button type="button" onClick={() => { onRemove(test.id); setConfirmRemove(false); setManualResult(null); setNotes(""); setExpanded(false); }} className="px-2 py-1 text-xs bg-red-600 text-white rounded-lg">Remove</button>
+                  <p className="flex-1 text-xs text-red-700 dark:text-red-300">{t("p3_removeConfirm")}</p>
+                  <button type="button" onClick={() => setConfirmRemove(false)} className="px-2 py-1 text-xs border border-slate-300 dark:border-slate-600 rounded-lg text-slate-600 dark:text-slate-400">{t("cancel")}</button>
+                  <button type="button" onClick={() => { onRemove(test.id); setConfirmRemove(false); setManualResult(null); setNotes(""); setExpanded(false); }} className="px-2 py-1 text-xs bg-red-600 text-white rounded-lg">{t("p3_removeTest")}</button>
                 </div>
               )}
             </div>
           )}
 
-          {/* ── MANUAL RESULT ENTRY (no interp & not yet recorded, or override) ── */}
           {((!hasInterpretation && !hasResult) || showManualOverride) && (
             <div className="space-y-3">
               {showManualOverride && (
                 <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-2 py-1.5">
-                  ⚠ Manual override — use only if re-running the test or correcting a recording error.
+                  {t("p3_manualWarning")}
                 </p>
               )}
-
-              {/* Result entry */}
               <div>
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Record Result</p>
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t("p3_recordResult")}</p>
                 {isCompound
                   ? <KIAEntry value={manualResult} onChange={setManualResult} />
                   : <ResultSelector
-                      options={Array.isArray(test.possibleResults) ? test.possibleResults : ["positive", "negative"]}
+                      options={Array.isArray(test.possibleResults) ? test.possibleResults : [t("p1_positive"), t("p1_negative")].map((l, i) => ({ value: ["positive","negative"][i], label: l }))}
                       value={manualResult}
                       onChange={setManualResult}
                     />
                 }
               </div>
-
-              {/* Notes */}
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional observation notes..."
+                placeholder={t("p3_notesPlaceholder")}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-1.5 text-xs focus:ring-2 focus:ring-usafa-blue outline-none"
               />
-
-              {/* First principle (only if not in guided flow) */}
               {hasResult && test.firstPrinciple && (
                 <div className="flex items-start gap-2 p-2 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-lg">
                   <Lightbulb className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
                   <p className="text-xs text-blue-800 dark:text-blue-200">{test.firstPrinciple}</p>
                 </div>
               )}
-
               <div className="flex gap-2">
                 {showManualOverride && (
-                  <button
-                    type="button"
-                    onClick={() => setShowManualOverride(false)}
-                    className="px-3 py-2 text-xs border-2 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 rounded-lg hover:border-slate-400 transition-colors"
-                  >
-                    Cancel
+                  <button type="button" onClick={() => setShowManualOverride(false)} className="px-3 py-2 text-xs border-2 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 rounded-lg hover:border-slate-400 transition-colors">
+                    {t("cancel")}
                   </button>
                 )}
                 <button
@@ -400,7 +343,7 @@ function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
                   disabled={manualResult === null}
                   className="flex-1 py-2 bg-usafa-blue hover:bg-usafa-blue-light disabled:bg-slate-200 dark:disabled:bg-slate-700 text-white disabled:text-slate-400 rounded-lg text-sm font-medium transition-colors"
                 >
-                  {hasResult ? "Update Result" : "Record Result"}
+                  {hasResult ? t("p3_updateResult") : t("p3_recordResult")}
                 </button>
               </div>
             </div>
@@ -408,7 +351,6 @@ function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
         </div>
       )}
 
-      {/* Interpretation modal (rendered inside card but portal-like via fixed positioning) */}
       <InterpretationModal
         test={test}
         isOpen={interpOpen}
@@ -419,8 +361,6 @@ function TestCard({ test, recorded, ranking, onRecord, onRemove }) {
   );
 }
 
-// Ruled out panel
-// Human-readable names for the characteristics a composite test reports.
 const CHARACTERISTIC_LABELS = {
   glucoseFermentation: "glucose fermentation (butt)",
   lactoseFermentation: "lactose fermentation (slant)",
@@ -428,25 +368,23 @@ const CHARACTERISTIC_LABELS = {
   mannitolFermentation: "mannitol fermentation",
 };
 
-// Turn one elimination record into a plain-language explanation.
 function explainElimination(e) {
   const testDef = tests.find((t) => t.id === e.eliminatedBy);
   const name = testDef?.name || e.eliminatedBy.replace(/^./, (c) => c.toUpperCase());
-  const sub =
-    e.characteristic && e.characteristic !== e.eliminatedBy && CHARACTERISTIC_LABELS[e.characteristic]
-      ? ` — ${CHARACTERISTIC_LABELS[e.characteristic]}`
-      : "";
+  const sub = e.characteristic && e.characteristic !== e.eliminatedBy && CHARACTERISTIC_LABELS[e.characteristic]
+    ? ` — ${CHARACTERISTIC_LABELS[e.characteristic]}` : "";
   return {
     testName: name + sub,
-    sentence: `You recorded ${String(e.observed)}, but this organism is typically ${String(e.expected)}.`,
+    sentence: `Registou ${String(e.observed)}, mas este organismo é tipicamente ${String(e.expected)}.`,
     principle: testDef?.firstPrinciple || null,
     removable: !!testDef && testDef.phase !== 1,
   };
 }
 
 function RuledOutPanel({ eliminatedEntries }) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
-  const [openKey, setOpenKey] = useState(null);
+  const [openKey, setOpenKey]   = useState(null);
   if (eliminatedEntries.length === 0) return null;
   return (
     <div className="rounded-xl border border-red-200 dark:border-red-800 overflow-hidden">
@@ -458,7 +396,7 @@ function RuledOutPanel({ eliminatedEntries }) {
         <div className="flex items-center gap-2">
           <XCircle className="w-4 h-4 text-red-500" />
           <span className="text-sm font-medium text-red-800 dark:text-red-200">
-            Ruled Out ({eliminatedEntries.length}) — tap to see why
+            {t("p3_ruledOut", { n: eliminatedEntries.length })}
           </span>
         </div>
         <ChevronDown className={`w-4 h-4 text-red-400 transition-transform ${expanded ? "rotate-180" : ""}`} />
@@ -473,7 +411,7 @@ function RuledOutPanel({ eliminatedEntries }) {
               <div key={key} className="px-4 py-2.5 bg-white dark:bg-slate-800">
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-300 italic">{e.name}</p>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                  Ruled out by <span className="font-semibold">{why.testName}</span>. {why.sentence}
+                  {t("p3_ruledOutBy")} <span className="font-semibold">{why.testName}</span>. {why.sentence}
                 </p>
                 {why.principle && (
                   <>
@@ -483,7 +421,7 @@ function RuledOutPanel({ eliminatedEntries }) {
                       aria-expanded={open}
                       className="text-xs font-medium text-usafa-blue dark:text-blue-400 mt-1"
                     >
-                      {open ? "Hide" : "Why does this test separate them?"}
+                      {open ? t("p3_hide") : t("p3_whySeparates")}
                     </button>
                     {open && (
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 bg-slate-50 dark:bg-slate-700/50 rounded-lg p-2">
@@ -493,9 +431,7 @@ function RuledOutPanel({ eliminatedEntries }) {
                   </>
                 )}
                 {why.removable && (
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                    Doubt the result? Remove that test below and this organism returns to the candidate list.
-                  </p>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{t("p3_doubtResult")}</p>
                 )}
               </div>
             );
@@ -506,8 +442,8 @@ function RuledOutPanel({ eliminatedEntries }) {
   );
 }
 
-// Collapsible flowchart with the student's path highlighted.
 function FlowchartPanel({ sectionId, state, disabledTests }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const section = flowchartSections.find((s) => s.id === sectionId);
   if (!section) return null;
@@ -521,7 +457,7 @@ function FlowchartPanel({ sectionId, state, disabledTests }) {
         <div className="flex items-center gap-2">
           <GitBranch className="w-4 h-4 text-usafa-blue dark:text-blue-400" />
           <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
-            Flowchart — {section.label}
+            {t("p2_flowchartLabel")} — {section.label}
           </span>
         </div>
         <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -536,63 +472,59 @@ function FlowchartPanel({ sectionId, state, disabledTests }) {
 }
 
 export default function Phase3Biochemical({ onNext }) {
-  const testResults = useSessionStore((s) => s.testResults);
-  const candidateIds = useSessionStore((s) => s.candidateIds);
-  const eliminatedEntries = useSessionStore((s) => s.eliminatedEntries);
-  const testRankings = useSessionStore((s) => s.testRankings);
-  const flowchartSectionId = useSessionStore((s) => s.flowchartSectionId);
-  const recordTestResult = useSessionStore((s) => s.recordTestResult);
-  const removeTestResult = useSessionStore((s) => s.removeTestResult);
-  const setCurrentPhase = useSessionStore((s) => s.setCurrentPhase);
+  const { t } = useI18n();
 
-  const applicable = flowchartSectionId ? (flowchartTestOrder[flowchartSectionId] || []) : [];
-  // Hide tests the instructor marked as not stocked — unless a result was
-  // already recorded, so nothing a student entered ever disappears.
-  const disabledTests = useAppStore((s) => s.disabledTests) || [];
+  const testResults         = useSessionStore((s) => s.testResults);
+  const candidateIds        = useSessionStore((s) => s.candidateIds);
+  const eliminatedEntries   = useSessionStore((s) => s.eliminatedEntries);
+  const testRankings        = useSessionStore((s) => s.testRankings);
+  const flowchartSectionId  = useSessionStore((s) => s.flowchartSectionId);
+  const recordTestResult    = useSessionStore((s) => s.recordTestResult);
+  const removeTestResult    = useSessionStore((s) => s.removeTestResult);
+
+  const applicable     = flowchartSectionId ? (flowchartTestOrder[flowchartSectionId] || []) : [];
+  const disabledTests  = useAppStore((s) => s.disabledTests) || [];
   const applicableTests = applicable
     .filter((id) => !disabledTests.includes(id) || testResults[id])
-    .map((id) => tests.find((t) => t.id === id))
+    .map((id) => tests.find((test) => test.id === id))
     .filter(Boolean);
 
-  const poolIds = usePoolIds();
-  const gramStain = useSessionStore((s) => s.gramStain);
+  const poolIds       = usePoolIds();
+  const gramStain     = useSessionStore((s) => s.gramStain);
   const endosporeResult = useSessionStore((s) => s.endosporeResult);
-  const acidFastResult = useSessionStore((s) => s.acidFastResult);
-  const flowState = useMemo(
+  const acidFastResult  = useSessionStore((s) => s.acidFastResult);
+  const flowState     = useMemo(
     () => ({ testResults, endosporeResult, acidFastResult, gramStain }),
     [testResults, endosporeResult, acidFastResult, gramStain]
   );
 
-  const rankingMap = Object.fromEntries(testRankings.map((r) => [r.testId, r]));
-  const candidateOrgs = allOrganisms.filter((o) => candidateIds.includes(o.id));
-
-  const completedTests = Object.keys(testResults).length;
+  const rankingMap      = Object.fromEntries(testRankings.map((r) => [r.testId, r]));
+  const candidateOrgs   = allOrganisms.filter((o) => candidateIds.includes(o.id));
+  const completedTests  = Object.keys(testResults).length;
 
   return (
     <div className="space-y-4">
-      {/* Status header */}
       <Card>
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h2 className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <FlaskConical className="w-5 h-5 text-usafa-blue" />
-              Biochemical Testing
+              {t("p3_title")}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              {completedTests} tests completed · {candidateIds.length} candidates remaining
+              {completedTests} {t("p3_testsCompleted")} · {candidateIds.length} {t("p3_candidatesRemaining")}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant={candidateIds.length <= 1 ? "positive" : candidateIds.length <= 3 ? "variable" : "info"}>
-              {candidateIds.length === 1 ? "1 candidate — ready for final ID!" : `${candidateIds.length} candidates`}
+              {candidateIds.length === 1 ? t("p3_oneCandidateReady") : `${candidateIds.length} ${t("p3_candidatesRemaining")}`}
             </Badge>
           </div>
         </div>
 
-        {/* Remaining candidates */}
         {candidateOrgs.length > 0 && candidateOrgs.length <= 8 && (
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">Remaining Candidates</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">{t("p3_remainingCandidates")}</p>
             <div className="flex flex-wrap gap-1.5">
               {candidateOrgs.map((org) => (
                 <span
@@ -607,25 +539,21 @@ export default function Phase3Biochemical({ onNext }) {
                 </span>
               ))}
             </div>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5">⭐ = in this course's unknown pool</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1.5">{t("p3_inPool")}</p>
           </div>
         )}
       </Card>
 
-      {/* Ruled out */}
       <RuledOutPanel eliminatedEntries={eliminatedEntries} />
-
-      {/* Flowchart with the path taken so far */}
       <FlowchartPanel sectionId={flowchartSectionId} state={flowState} disabledTests={disabledTests} />
 
-      {/* Tests */}
       <div>
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2 px-1">
-          Available Tests — select and enter results
+          {t("p3_availableTests")}
         </p>
         <div className="space-y-2">
           {applicableTests.length === 0 && (
-            <p className="text-sm text-slate-400 text-center py-4">No tests configured for this flowchart section.</p>
+            <p className="text-sm text-slate-400 text-center py-4">{t("p3_noTests")}</p>
           )}
           {applicableTests.map((test) => (
             <TestCard
@@ -640,15 +568,12 @@ export default function Phase3Biochemical({ onNext }) {
         </div>
       </div>
 
-      {/* Proceed to final ID */}
       {completedTests >= 2 && (
         <div className="pb-4">
           {candidateIds.length > 3 && (
             <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl mb-3 text-sm text-amber-800 dark:text-amber-200">
               <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <span>
-                {candidateIds.length} candidates remain. Consider running additional high-discrimination tests before proceeding to final ID.
-              </span>
+              <span>{t("p3_manyRemaining", { n: candidateIds.length })}</span>
             </div>
           )}
           <button
@@ -665,7 +590,7 @@ export default function Phase3Biochemical({ onNext }) {
                 : "bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300"
             }`}
           >
-            Proceed to Final Identification
+            {t("p3_proceedFinalId")}
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
