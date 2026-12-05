@@ -2,40 +2,49 @@ import { useState, useRef } from "react";
 import { ChevronRight, Microscope, Info, Camera, Trash2, Loader2 } from "lucide-react";
 import { useSessionStore } from "../../stores/useSessionStore";
 import { useAppStore } from "../../stores/useAppStore";
+import { useI18n } from "../../hooks/useI18n";
 import { compressImage } from "../../utils/photoUtils";
 import Card from "../shared/Card";
 import Badge from "../shared/Badge";
 
-const gramOptions = [
-  { value: "positive", label: "Gram-Positive", color: "bg-purple-100 border-purple-400 text-purple-800 dark:bg-purple-900 dark:border-purple-600 dark:text-purple-200", desc: "Purple/violet cells" },
-  { value: "negative", label: "Gram-Negative", color: "bg-red-100 border-red-400 text-red-800 dark:bg-red-900 dark:border-red-600 dark:text-red-200", desc: "Pink/red cells" },
-];
+// Options arrays — labels defined inside component so t() is accessible
+function useGramOptions(t) {
+  return [
+    { value: "positive", label: "Gram-Positivo", color: "bg-purple-100 border-purple-400 text-purple-800 dark:bg-purple-900 dark:border-purple-600 dark:text-purple-200", desc: t("p1_gramPosDesc") },
+    { value: "negative", label: "Gram-Negativo", color: "bg-red-100 border-red-400 text-red-800 dark:bg-red-900 dark:border-red-600 dark:text-red-200", desc: t("p1_gramNegDesc") },
+  ];
+}
 
-const shapeOptions = [
-  { value: "coccus", label: "Coccus", desc: "Spherical / oval" },
-  { value: "rod", label: "Rod (Bacillus)", desc: "Cylindrical" },
-  { value: "coccobacillus", label: "Coccobacillus", desc: "Very short rod" },
-];
+function useShapeOptions(t) {
+  return [
+    { value: "coccus",       label: "Coccus",        desc: t("p1_shapeRound")  },
+    { value: "rod",          label: "Bacilo (Rod)",   desc: t("p1_shapeCyl")   },
+    { value: "coccobacillus",label: "Cocobacilo",     desc: t("p1_shapeShort") },
+  ];
+}
 
-const arrangementOptions = [
-  { value: "singles", label: "Singles" },
-  { value: "pairs", label: "Pairs (Diplo-)" },
-  { value: "chains", label: "Chains (Strepto-)" },
-  { value: "clusters", label: "Clusters (Staphylo-)" },
-  { value: "tetrads", label: "Tetrads (4-cell)" },
-  { value: "palisades", label: "Palisades / Chinese letters" },
-  { value: "irregular", label: "Irregular" },
-];
+function useArrangementOptions(t) {
+  return [
+    { value: "singles",   label: t("p1_singles")   },
+    { value: "pairs",     label: t("p1_pairs")     },
+    { value: "chains",    label: t("p1_chains")    },
+    { value: "clusters",  label: t("p1_clusters")  },
+    { value: "tetrads",   label: t("p1_tetrads")   },
+    { value: "palisades", label: t("p1_palisades") },
+    { value: "irregular", label: t("p1_irregular") },
+  ];
+}
 
 // ─── Shared photo upload widget ───────────────────────────────────────────────
-function LabPhoto({ photoKey, testName, autoCaption, buttonLabel = "Add photo" }) {
+function LabPhoto({ photoKey, testName, autoCaption, buttonLabel }) {
+  const { t } = useI18n();
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [editingCaption, setEditingCaption] = useState(false);
   const [captionDraft, setCaptionDraft] = useState("");
-  const photo = useSessionStore((s) => s.testPhotos?.[photoKey]);
-  const uploadTestPhoto = useSessionStore((s) => s.uploadTestPhoto);
-  const removeTestPhoto = useSessionStore((s) => s.removeTestPhoto);
+  const photo              = useSessionStore((s) => s.testPhotos?.[photoKey]);
+  const uploadTestPhoto    = useSessionStore((s) => s.uploadTestPhoto);
+  const removeTestPhoto    = useSessionStore((s) => s.removeTestPhoto);
   const updatePhotoCaption = useSessionStore((s) => s.updatePhotoCaption);
 
   const handleFile = async (e) => {
@@ -48,7 +57,7 @@ function LabPhoto({ photoKey, testName, autoCaption, buttonLabel = "Add photo" }
       uploadTestPhoto(photoKey, dataUrl, caption, testName, "");
       setCaptionDraft(caption);
     } catch (err) {
-      useSessionStore.setState({ photoError: err?.message || "That photo could not be processed. Try a JPG/PNG or take a new photo." });
+      useSessionStore.setState({ photoError: err?.message || t("p1_photoError") });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -66,7 +75,7 @@ function LabPhoto({ photoKey, testName, autoCaption, buttonLabel = "Add photo" }
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-usafa-blue hover:text-usafa-blue dark:hover:border-blue-500 dark:hover:text-blue-400 transition-colors"
         >
           {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
-          {uploading ? "Uploading…" : buttonLabel}
+          {uploading ? t("p1_uploading") : buttonLabel}
         </button>
       </div>
     );
@@ -80,8 +89,8 @@ function LabPhoto({ photoKey, testName, autoCaption, buttonLabel = "Add photo" }
           type="button"
           onClick={() => removeTestPhoto(photoKey)}
           className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/50 hover:bg-red-600 text-white transition-colors"
-          title="Remove photo"
-          aria-label="Remove photo"
+          title={t("photo_remove")}
+          aria-label={t("photo_remove")}
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -104,7 +113,7 @@ function LabPhoto({ photoKey, testName, autoCaption, buttonLabel = "Add photo" }
             onClick={() => { updatePhotoCaption(photoKey, captionDraft); setEditingCaption(false); }}
             className="text-xs px-2 py-1 bg-usafa-blue text-white rounded-lg"
           >
-            Save
+            {t("save")}
           </button>
         </div>
       ) : (
@@ -113,15 +122,15 @@ function LabPhoto({ photoKey, testName, autoCaption, buttonLabel = "Add photo" }
           onClick={() => { setCaptionDraft(photo.caption); setEditingCaption(true); }}
           className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 italic text-left w-full truncate transition-colors"
         >
-          📷 {photo.caption || "Tap to add caption"}
+          📷 {photo.caption || t("photo_tapCaption")}
         </button>
       )}
     </div>
   );
 }
 
-// ─── Gram stain photo upload ──────────────────────────────────────────────────
 function GramStainPhoto({ gramReaction, gramShape }) {
+  const { t } = useI18n();
   const autoCaption = gramReaction
     ? `Gram ${gramReaction}${gramShape ? ` ${gramShape}` : ""} — Gram Stain`
     : "Gram Stain";
@@ -130,51 +139,53 @@ function GramStainPhoto({ gramReaction, gramShape }) {
       photoKey="gramStain"
       testName="Gram Stain"
       autoCaption={autoCaption}
-      buttonLabel="Add Gram stain photo"
+      buttonLabel={t("p1_addGramPhoto")}
     />
   );
 }
 
-// ─── Colony morphology plate photo upload ─────────────────────────────────────
 function ColonyMorphologyPhoto({ colonyMorphology }) {
-  // Build an auto-caption from whatever fields are filled in
+  const { t } = useI18n();
   const parts = [
     colonyMorphology.pigment,
     colonyMorphology.shape,
-    colonyMorphology.margin && `${colonyMorphology.margin} margin`,
+    colonyMorphology.margin && `${colonyMorphology.margin} margem`,
     colonyMorphology.elevation,
     colonyMorphology.surfaceTexture,
     colonyMorphology.growthMedium,
   ].filter(Boolean);
-  const autoCaption = parts.length
-    ? `Colony: ${parts.join(", ")}`
-    : "Colony Morphology — plate photo";
+  const autoCaption = parts.length ? `Colónia: ${parts.join(", ")}` : t("p1_colonyCaption");
   return (
     <LabPhoto
       photoKey="colonyMorphology"
       testName="Colony Morphology"
       autoCaption={autoCaption}
-      buttonLabel="Add plate photo"
+      buttonLabel={t("p1_addPlatePhoto")}
     />
   );
 }
 
 export default function Phase1Initial({ onNext }) {
-  const gramStain = useSessionStore((s) => s.gramStain);
-  const setGramStain = useSessionStore((s) => s.setGramStain);
-  const completePhase1 = useSessionStore((s) => s.completePhase1);
-  const endosporeResult = useSessionStore((s) => s.endosporeResult);
-  const acidFastResult = useSessionStore((s) => s.acidFastResult);
+  const { t } = useI18n();
+
+  const gramStain          = useSessionStore((s) => s.gramStain);
+  const setGramStain       = useSessionStore((s) => s.setGramStain);
+  const completePhase1     = useSessionStore((s) => s.completePhase1);
+  const endosporeResult    = useSessionStore((s) => s.endosporeResult);
+  const acidFastResult     = useSessionStore((s) => s.acidFastResult);
   const setEndosporeResult = useSessionStore((s) => s.setEndosporeResult);
-  const setAcidFastResult = useSessionStore((s) => s.setAcidFastResult);
-  const disabledTests = useAppStore((s) => s.disabledTests) || [];
-  // A stain card stays visible if a result was already recorded for it.
+  const setAcidFastResult  = useSessionStore((s) => s.setAcidFastResult);
+  const disabledTests      = useAppStore((s) => s.disabledTests) || [];
   const showEndospore = !disabledTests.includes("endosporeStain") || endosporeResult !== null;
-  const showAcidFast = !disabledTests.includes("acidFastStain") || acidFastResult !== null;
-  const capsuleResult = useSessionStore((s) => s.capsuleResult);
-  const setCapsuleResult = useSessionStore((s) => s.setCapsuleResult);
-  const colonyMorphology = useSessionStore((s) => s.colonyMorphology);
+  const showAcidFast  = !disabledTests.includes("acidFastStain")  || acidFastResult  !== null;
+  const capsuleResult      = useSessionStore((s) => s.capsuleResult);
+  const setCapsuleResult   = useSessionStore((s) => s.setCapsuleResult);
+  const colonyMorphology   = useSessionStore((s) => s.colonyMorphology);
   const setColonyMorphology = useSessionStore((s) => s.setColonyMorphology);
+
+  const gramOptions        = useGramOptions(t);
+  const shapeOptions       = useShapeOptions(t);
+  const arrangementOptions = useArrangementOptions(t);
 
   const canAdvance = gramStain.reaction && gramStain.shape && gramStain.arrangement;
 
@@ -184,7 +195,14 @@ export default function Phase1Initial({ onNext }) {
     onNext();
   };
 
-  const SelectGroup = ({ label, options, value, onChange, colorMap }) => (
+  // Translated labels for stain result buttons
+  const stainResultOptions = (testId) => [
+    { value: "positive",      label: t("p1_positive")      },
+    { value: "negative",      label: t("p1_negative")      },
+    { value: "not performed", label: t("p1_notPerformed")  },
+  ];
+
+  const SelectGroup = ({ label, options, value, onChange }) => (
     <div>
       <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{label}</p>
       <div className="flex flex-wrap gap-2">
@@ -207,6 +225,32 @@ export default function Phase1Initial({ onNext }) {
     </div>
   );
 
+  const StainButtons = ({ value, onChange, testId }) => {
+    const opts = stainResultOptions(testId);
+    return (
+      <div className="flex gap-2">
+        {opts.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onChange(opt.value === "not performed" ? null : opt.value)}
+            className={`flex-1 py-2 rounded-lg border-2 text-sm font-medium transition-all ${
+              (value === opt.value || (opt.value === "not performed" && value === null))
+                ? opt.value === "positive"
+                  ? "bg-green-100 border-green-500 text-green-800 dark:bg-green-900 dark:text-green-200"
+                  : opt.value === "negative"
+                  ? "bg-red-100 border-red-500 text-red-800 dark:bg-red-900 dark:text-red-200"
+                  : "bg-slate-200 border-slate-400 text-slate-700 dark:bg-slate-600 dark:text-slate-300"
+                : "bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-4">
       {/* Gram Stain — REQUIRED */}
@@ -214,145 +258,82 @@ export default function Phase1Initial({ onNext }) {
         <div className="flex items-center gap-2 mb-4">
           <Microscope className="w-5 h-5 text-usafa-blue" />
           <h2 className="font-semibold text-slate-900 dark:text-slate-100">
-            Gram Stain <Badge variant="phase">Required First</Badge>
+            {t("p1_gramStainTitle")} <Badge variant="phase">{t("p1_required")}</Badge>
           </h2>
         </div>
 
         <div className="space-y-4">
           <SelectGroup
-            label="Gram Reaction"
+            label={t("ds_gramReaction")}
             options={gramOptions}
             value={gramStain.reaction}
             onChange={(v) => setGramStain({ reaction: v })}
           />
           <SelectGroup
-            label="Cell Shape"
+            label={t("ds_cellShape")}
             options={shapeOptions}
             value={gramStain.shape}
             onChange={(v) => setGramStain({ shape: v })}
           />
           <SelectGroup
-            label="Arrangement"
+            label={t("ds_arrangement")}
             options={arrangementOptions}
             value={gramStain.arrangement}
             onChange={(v) => setGramStain({ arrangement: v })}
           />
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Microscopy Notes</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("p1_microscopeNotes")}</label>
             <input
               type="text"
               value={gramStain.notes}
               onChange={(e) => setGramStain({ notes: e.target.value })}
-              placeholder="e.g., Thick chains, uniform rods, some variation in size..."
+              placeholder={t("p1_microscopeNotesPlaceholder")}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm focus:ring-2 focus:ring-usafa-blue outline-none"
             />
           </div>
-
-          {/* ── Gram stain photo upload ───────────────────────────── */}
           <GramStainPhoto gramReaction={gramStain.reaction} gramShape={gramStain.shape} />
         </div>
       </Card>
 
-      {/* Additional stains — shown only if gram reaction recorded */}
+      {/* Additional stains */}
       {gramStain.reaction && (
         <>
-          {/* Endospore stain — relevant for GP rods */}
           {showEndospore && (gramStain.reaction === "positive" && gramStain.shape === "rod") && (
             <Card>
-              <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">Endospore Stain</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                Schaeffer-Fulton method. Green endospores inside pink vegetative cells = positive.
-              </p>
-              <div className="flex gap-2">
-                {["positive", "negative", "not performed"].map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setEndosporeResult(v === "not performed" ? null : v)}
-                    className={`flex-1 py-2 rounded-lg border-2 text-sm font-medium transition-all capitalize ${
-                      (endosporeResult === v || (v === "not performed" && endosporeResult === null))
-                        ? v === "positive" ? "bg-green-100 border-green-500 text-green-800 dark:bg-green-900 dark:text-green-200"
-                          : v === "negative" ? "bg-red-100 border-red-500 text-red-800 dark:bg-red-900 dark:text-red-200"
-                          : "bg-slate-200 border-slate-400 text-slate-700 dark:bg-slate-600 dark:text-slate-300"
-                        : "bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300"
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
+              <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">{t("p1_endosporeTitle")}</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t("p1_endosporeDesc")}</p>
+              <StainButtons value={endosporeResult} onChange={setEndosporeResult} testId="endospore" />
             </Card>
           )}
 
-          {/* Acid-fast stain */}
           {showAcidFast && gramStain.reaction === "positive" && gramStain.shape === "rod" && (
             <Card>
-              <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">Acid-Fast Stain (Ziehl-Neelsen)</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                Bright red bacilli against blue background = acid-fast positive (Mycobacterium).
-              </p>
-              <div className="flex gap-2">
-                {["positive", "negative", "not performed"].map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setAcidFastResult(v === "not performed" ? null : v)}
-                    className={`flex-1 py-2 rounded-lg border-2 text-sm font-medium transition-all capitalize ${
-                      (acidFastResult === v || (v === "not performed" && acidFastResult === null))
-                        ? v === "positive" ? "bg-green-100 border-green-500 text-green-800 dark:bg-green-900 dark:text-green-200"
-                          : v === "negative" ? "bg-red-100 border-red-500 text-red-800 dark:bg-red-900 dark:text-red-200"
-                          : "bg-slate-200 border-slate-400 text-slate-700 dark:bg-slate-600 dark:text-slate-300"
-                        : "bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300"
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
+              <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">{t("p1_acidFastTitle")}</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t("p1_acidFastDesc")}</p>
+              <StainButtons value={acidFastResult} onChange={setAcidFastResult} testId="acidFast" />
             </Card>
           )}
 
-          {/* Capsule stain — optional, any organism */}
           {(!disabledTests.includes("capsuleStain") || capsuleResult !== null) && (
-          <Card>
-            <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">Capsule Stain</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-              Optional. Clear halo around the cells against a dark background = capsule positive.
-            </p>
-            <div className="flex gap-2">
-              {["positive", "negative", "not performed"].map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setCapsuleResult(v === "not performed" ? null : v)}
-                  className={`flex-1 py-2 rounded-lg border-2 text-sm font-medium transition-all capitalize ${
-                    (capsuleResult === v || (v === "not performed" && capsuleResult === null))
-                      ? v === "positive" ? "bg-green-100 border-green-500 text-green-800 dark:bg-green-900 dark:text-green-200"
-                        : v === "negative" ? "bg-red-100 border-red-500 text-red-800 dark:bg-red-900 dark:text-red-200"
-                        : "bg-slate-200 border-slate-400 text-slate-700 dark:bg-slate-600 dark:text-slate-300"
-                      : "bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300"
-                  }`}
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-          </Card>
+            <Card>
+              <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">{t("p1_capsuleTitle")}</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t("p1_capsuleDesc")}</p>
+              <StainButtons value={capsuleResult} onChange={setCapsuleResult} testId="capsule" />
+            </Card>
           )}
 
-          {/* Colony morphology */}
           <Card>
-            <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">Colony Morphology</h2>
+            <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">{t("p1_colonyTitle")}</h2>
             <div className="grid grid-cols-2 gap-3 text-sm mb-4">
               {[
-                ["Size", "size", "e.g., pinpoint, small, large"],
-                ["Shape", "shape", "e.g., circular, irregular"],
-                ["Margin", "margin", "e.g., entire, undulate, filamentous"],
-                ["Elevation", "elevation", "e.g., flat, raised, convex"],
-                ["Pigment", "pigment", "e.g., white, yellow, none"],
-                ["Opacity", "opacity", "e.g., opaque, translucent"],
-                ["Texture", "surfaceTexture", "e.g., smooth, rough, mucoid"],
-                ["Medium", "growthMedium", "e.g., TSA at 37°C"],
+                [t("ds_colonySize"),   "size",          t("p1_sizePlaceholder")],
+                [t("ds_colonyShape"),  "shape",         t("p1_shapePlaceholder")],
+                [t("ds_margin"),       "margin",        t("p1_marginPlaceholder")],
+                [t("ds_elevation"),    "elevation",     t("p1_elevationPlaceholder")],
+                [t("ds_pigment"),      "pigment",       t("p1_pigmentPlaceholder")],
+                [t("ds_opacity"),      "opacity",       t("p1_opacityPlaceholder")],
+                [t("ds_texture"),      "surfaceTexture",t("p1_texturePlaceholder")],
+                [t("ds_growthMedium"), "growthMedium",  t("p1_mediumPlaceholder")],
               ].map(([label, key, placeholder]) => (
                 <div key={key}>
                   <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">{label}</label>
@@ -366,10 +347,8 @@ export default function Phase1Initial({ onNext }) {
                 </div>
               ))}
             </div>
-
-            {/* ── Colony plate photo upload ───────────────────────── */}
             <div className="pt-3 border-t border-slate-100 dark:border-slate-700">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">Plate Photo</p>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">{t("p1_platePhoto")}</p>
               <ColonyMorphologyPhoto colonyMorphology={colonyMorphology} />
             </div>
           </Card>
@@ -381,7 +360,7 @@ export default function Phase1Initial({ onNext }) {
         {!canAdvance && (
           <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-xl mb-3 text-sm text-amber-800 dark:text-amber-200">
             <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
-            <span>Complete your Gram stain first — it's the foundation of your ID workflow.</span>
+            <span>{t("p1_completeGramFirst")}</span>
           </div>
         )}
         <button
@@ -389,7 +368,7 @@ export default function Phase1Initial({ onNext }) {
           disabled={!canAdvance}
           className="w-full flex items-center justify-center gap-2 bg-usafa-blue hover:bg-usafa-blue-light disabled:bg-slate-300 dark:disabled:bg-slate-600 text-white font-medium py-3 rounded-xl transition-colors"
         >
-          Proceed to Flowchart Routing
+          {t("p1_proceedToFlowchart")}
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
