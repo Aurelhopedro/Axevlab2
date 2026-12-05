@@ -2,24 +2,26 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { FileText, ChevronRight } from "lucide-react";
 import { useSessionStore } from "../../stores/useSessionStore";
+import { useI18n } from "../../hooks/useI18n";
 import Card from "../shared/Card";
 
 export default function IncidentForm({ onComplete }) {
-  const incident = useSessionStore((s) => s.incident);
-  const cadetName = useSessionStore((s) => s.cadetName);
-  const labSection = useSessionStore((s) => s.labSection);
+  const { t } = useI18n();
+  const incident      = useSessionStore((s) => s.incident);
+  const cadetName     = useSessionStore((s) => s.cadetName);
+  const labSection    = useSessionStore((s) => s.labSection);
   const cultureNumber = useSessionStore((s) => s.cultureNumber);
-  const setIncident = useSessionStore((s) => s.setIncident);
-  const setCadetInfo = useSessionStore((s) => s.setCadetInfo);
-  const navigate = useNavigate();
+  const setIncident   = useSessionStore((s) => s.setIncident);
+  const setCadetInfo  = useSessionStore((s) => s.setCadetInfo);
+  const navigate      = useNavigate();
 
   const [form, setForm] = useState({
-    scenario: incident.scenario,
+    scenario:     incident.scenario,
     sampleSource: incident.sampleSource,
-    location: incident.location,
+    location:     incident.location,
     dateReported: incident.dateReported,
-    sampleId: incident.sampleId,
-    notes: incident.notes,
+    sampleId:     incident.sampleId,
+    notes:        incident.notes,
   });
   const [cadet, setCadet] = useState({ cadetName, labSection, cultureNumber });
 
@@ -31,58 +33,44 @@ export default function IncidentForm({ onComplete }) {
     else navigate("/workflow");
   };
 
-  const field = (label, key, type = "text", placeholder = "", required = false) => (
-    <div>
-      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      <input
-        type={type}
-        value={form[key]}
-        onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.value }))}
-        placeholder={placeholder}
-        required={required}
-        className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-usafa-blue focus:border-usafa-blue outline-none transition h-[38px]"
-      />
-    </div>
-  );
+  const inputCls = "w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-usafa-blue focus:border-usafa-blue outline-none transition h-[38px]";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <Card>
         <h2 className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-4">
           <FileText className="w-4 h-4 text-usafa-blue" />
-          Cadet Information
+          {t("inc_cadetName")} / {t("inc_labSection")}
         </h2>
         <div className="grid grid-cols-2 gap-3">
           <div className="col-span-2 sm:col-span-1">
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Name</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("inc_cadetName")}</label>
             <input
               type="text"
               value={cadet.cadetName}
               onChange={(e) => setCadet((p) => ({ ...p, cadetName: e.target.value }))}
-              placeholder="Last, First MI"
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-usafa-blue focus:border-usafa-blue outline-none"
+              placeholder="Apelido, Nome"
+              className={inputCls}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Lab Section</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("inc_labSection")}</label>
             <input
               type="text"
               value={cadet.labSection}
               onChange={(e) => setCadet((p) => ({ ...p, labSection: e.target.value }))}
-              placeholder="e.g., M3A"
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-usafa-blue focus:border-usafa-blue outline-none"
+              placeholder="ex.: M3A"
+              className={inputCls}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Culture #</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("inc_cultureNumber")}</label>
             <input
               type="text"
               value={cadet.cultureNumber}
               onChange={(e) => setCadet((p) => ({ ...p, cultureNumber: e.target.value }))}
-              placeholder="e.g., A-12"
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-usafa-blue focus:border-usafa-blue outline-none"
+              placeholder="ex.: A-12"
+              className={inputCls}
             />
           </div>
         </div>
@@ -91,37 +79,71 @@ export default function IncidentForm({ onComplete }) {
       <Card>
         <h2 className="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-4">
           <FileText className="w-4 h-4 text-red-500" />
-          Incident Report
+          {t("inc_scenario")}
         </h2>
         <div className="space-y-3">
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Incident Scenario <span className="text-red-500">*</span>
+              {t("inc_scenario")} <span className="text-red-500">*</span>
             </label>
             <textarea
               value={form.scenario}
               onChange={(e) => setForm((p) => ({ ...p, scenario: e.target.value }))}
-              placeholder="e.g., Biofilm recovered from a KC-46 fuel bladder during routine maintenance. Sample collected for identification and risk assessment."
+              placeholder={t("p1_incidentPlaceholder")}
               required
               rows={4}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-usafa-blue focus:border-usafa-blue outline-none resize-none"
             />
           </div>
-          {/* Full width on phones so placeholders aren't cut off; two columns on wider screens */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {field("Sample Source", "sampleSource", "text", "e.g., Wound swab, Water sample")}
-            {field("Location/Platform", "location", "text", "e.g., Hangar 6, FOB Alpha")}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("inc_sampleSource")}</label>
+              <input
+                type="text"
+                value={form.sampleSource}
+                onChange={(e) => setForm((p) => ({ ...p, sampleSource: e.target.value }))}
+                placeholder={t("p1_sampleSourcePlaceholder")}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("inc_location")}</label>
+              <input
+                type="text"
+                value={form.location}
+                onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
+                placeholder={t("p1_locationPlaceholder")}
+                className={inputCls}
+              />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {field("Date Reported", "dateReported", "date")}
-            {field("Sample ID", "sampleId", "text", "e.g., BIO-2026-047")}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("p1_dateReported")}</label>
+              <input
+                type="date"
+                value={form.dateReported}
+                onChange={(e) => setForm((p) => ({ ...p, dateReported: e.target.value }))}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("inc_sampleId")}</label>
+              <input
+                type="text"
+                value={form.sampleId}
+                onChange={(e) => setForm((p) => ({ ...p, sampleId: e.target.value }))}
+                placeholder="ex.: BIO-2026-047"
+                className={inputCls}
+              />
+            </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Additional Notes</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("p1_additionalNotes")}</label>
             <textarea
               value={form.notes}
               onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
-              placeholder="Any additional context about the incident or sample..."
+              placeholder={t("p1_additionalNotesPlaceholder")}
               rows={2}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-usafa-blue focus:border-usafa-blue outline-none resize-none"
             />
@@ -134,7 +156,7 @@ export default function IncidentForm({ onComplete }) {
         disabled={!form.scenario.trim()}
         className="w-full flex items-center justify-center gap-2 bg-usafa-blue hover:bg-usafa-blue-light disabled:bg-slate-300 dark:disabled:bg-slate-600 text-white font-medium py-3 rounded-xl transition-colors"
       >
-        Begin Investigation
+        {t("p1_beginInvestigation")}
         <ChevronRight className="w-4 h-4" />
       </button>
     </form>
