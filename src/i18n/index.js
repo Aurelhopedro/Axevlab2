@@ -275,7 +275,7 @@ export const translations = {
   inc_location:      { pt: "Localização", en: "Location" },
   inc_sampleId:      { pt: "ID da Amostra", en: "Sample ID" },
 
-  // ─── Phase 1 — Observações ─────────────────────────────────────────────────
+  // ─── Phase 1 ───────────────────────────────────────────────────────────────
   p1_gramStainTitle: { pt: "Coloração de Gram", en: "Gram Stain" },
   p1_required:       { pt: "Obrigatório", en: "Required First" },
   p1_gramPosDesc:    { pt: "Células roxas/violeta", en: "Purple/violet cells" },
@@ -326,7 +326,7 @@ export const translations = {
   p1_additionalNotesPlaceholder: { pt: "Qualquer contexto adicional sobre o incidente ou amostra...", en: "Any additional context about the incident or sample..." },
   p1_beginInvestigation: { pt: "Iniciar Investigação", en: "Begin Investigation" },
 
-  // ─── Phase 2 — Fluxograma ──────────────────────────────────────────────────
+  // ─── Phase 2 ───────────────────────────────────────────────────────────────
   p2_title:          { pt: "Roteamento do Fluxograma", en: "Flowchart Routing" },
   p2_desc:           { pt: "Com base nos resultados da coloração de Gram, a aplicação encaminhou-o para a secção de identificação correta. Reveja e confirme para iniciar os testes bioquímicos.", en: "Based on your Gram stain results, the app has routed you to the correct identification section. Review and confirm to begin biochemical testing." },
   p2_yourResults:    { pt: "Os seus resultados", en: "Your Results" },
@@ -339,7 +339,7 @@ export const translations = {
   p2_flowchartDesc:  { pt: "Cada caixa é um ponto de decisão. O seu caminho acende-se à medida que regista resultados.", en: "Each box is a decision point. Your path lights up as you record results." },
   p2_confirmRouting: { pt: "Confirmar Roteamento — Iniciar Testes Bioquímicos", en: "Confirm Routing — Begin Biochemical Testing" },
 
-  // ─── Phase 3 — Testes Bioquímicos ─────────────────────────────────────────
+  // ─── Phase 3 ───────────────────────────────────────────────────────────────
   p3_title:          { pt: "Testes Bioquímicos", en: "Biochemical Testing" },
   p3_testsCompleted: { pt: "testes concluídos", en: "tests completed" },
   p3_candidatesRemaining: { pt: "candidatos restantes", en: "candidates remaining" },
@@ -349,7 +349,6 @@ export const translations = {
   p3_ruledOut:       { pt: "Eliminados ({n}) — toque para ver porquê", en: "Ruled Out ({n}) — tap to see why" },
   p3_ruledOutBy:     { pt: "Eliminado por", en: "Ruled out by" },
   p3_youRecorded:    { pt: "registou", en: "you recorded" },
-  p3_typical:        { pt: "tipicamente", en: "typically" },
   p3_whySeparates:   { pt: "Porquê este teste os separa?", en: "Why does this test separate them?" },
   p3_hide:           { pt: "Ocultar", en: "Hide" },
   p3_doubtResult:    { pt: "Duvida do resultado? Remova esse teste abaixo e este organismo volta à lista de candidatos.", en: "Doubt the result? Remove that test below and this organism returns to the candidate list." },
@@ -377,8 +376,9 @@ export const translations = {
   p3_h2sProduction:  { pt: "Produção de H₂S", en: "H₂S production" },
   p3_acid:           { pt: "ácido", en: "acid" },
   p3_alkaline:       { pt: "alcalino", en: "alkaline" },
+  p3_testInfo:       { pt: "Informação do teste", en: "Test information" },
 
-  // ─── Phase 4 — ID Final ────────────────────────────────────────────────────
+  // ─── Phase 4 ───────────────────────────────────────────────────────────────
   p4_complete:       { pt: "Investigação Concluída", en: "Investigation Complete" },
   p4_identifiedAs:   { pt: "Desconhecido identificado como:", en: "Unknown identified as:" },
   p4_generateExport: { pt: "Gerar Folha de Dados e Memorando", en: "Generate Data Sheet & Memo" },
@@ -410,6 +410,17 @@ export const translations = {
   p4_justificationPlaceholder: { pt: "Explique o seu raciocínio. Quais os testes-chave que confirmaram a identificação?", en: "Explain your reasoning. Which key tests confirmed your identification?" },
   p4_criticalConflict: { pt: "Existem conflitos críticos (discrepância na coloração de Gram). Reconsidere a identificação antes de confirmar.", en: "Critical conflicts exist (Gram stain mismatch). Strongly reconsider your identification before confirming." },
   p4_confirmBtn:     { pt: "Confirmar", en: "Confirm" },
+
+  // ─── TestInfoModal ─────────────────────────────────────────────────────────
+  ti_possibleResults:{ pt: "Resultados Possíveis", en: "Possible Results" },
+  ti_inoculate:      { pt: "Inocular", en: "Inoculate" },
+  ti_broth:          { pt: "caldo", en: "broth" },
+  ti_incubate:       { pt: "Incubar", en: "Incubate" },
+  ti_yellow:         { pt: "Amarelo", en: "Yellow" },
+  ti_acid:           { pt: "ácido", en: "acid" },
+  ti_bubble:         { pt: "Bolha no tubo de Durham", en: "Bubble in Durham tube" },
+  ti_gas:            { pt: "gás", en: "gas" },
+  ti_testInfo:       { pt: "Informação do Teste", en: "Test Information" },
 
   // ─── UpdatePrompt ──────────────────────────────────────────────────────────
   upd_ready:         { pt: "Uma nova versão do MicroID está disponível. O seu trabalho está guardado.", en: "A new version of MicroID is ready. Your work is saved." },
