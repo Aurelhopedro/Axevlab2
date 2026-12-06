@@ -275,7 +275,7 @@ export const translations = {
   inc_location:      { pt: "Localização", en: "Location" },
   inc_sampleId:      { pt: "ID da Amostra", en: "Sample ID" },
 
-  // ─── Phase 1 — Observações Iniciais ───────────────────────────────────────
+  // ─── Phase 1 — Observações ─────────────────────────────────────────────────
   p1_gramStainTitle: { pt: "Coloração de Gram", en: "Gram Stain" },
   p1_required:       { pt: "Obrigatório", en: "Required First" },
   p1_gramPosDesc:    { pt: "Células roxas/violeta", en: "Purple/violet cells" },
@@ -290,35 +290,35 @@ export const translations = {
   p1_tetrads:        { pt: "Tétrades (4 células)", en: "Tetrads (4-cell)" },
   p1_palisades:      { pt: "Paliçada / letras chinesas", en: "Palisades / Chinese letters" },
   p1_irregular:      { pt: "Irregular", en: "Irregular" },
-  p1_microscopeNotes: { pt: "Notas de Microscopia", en: "Microscopy Notes" },
-  p1_microscopeNotesPlaceholder: { pt: "ex.: Cadeias espessas, bacilos uniformes, alguma variação de tamanho...", en: "e.g., Thick chains, uniform rods, some variation in size..." },
+  p1_microscopeNotes:{ pt: "Notas de Microscopia", en: "Microscopy Notes" },
+  p1_microscopeNotesPlaceholder: { pt: "ex.: Cadeias espessas, bacilos uniformes...", en: "e.g., Thick chains, uniform rods..." },
   p1_addGramPhoto:   { pt: "Adicionar foto da coloração de Gram", en: "Add Gram stain photo" },
   p1_colonyCaption:  { pt: "Morfologia da Colónia — foto da placa", en: "Colony Morphology — plate photo" },
   p1_addPlatePhoto:  { pt: "Adicionar foto da placa", en: "Add plate photo" },
   p1_uploading:      { pt: "A carregar…", en: "Uploading…" },
-  p1_photoError:     { pt: "Não foi possível processar a foto. Tente um JPG/PNG ou tire uma nova foto.", en: "That photo could not be processed. Try a JPG/PNG or take a new photo." },
+  p1_photoError:     { pt: "Não foi possível processar a foto. Tente um JPG/PNG.", en: "That photo could not be processed. Try a JPG/PNG." },
   p1_endosporeTitle: { pt: "Coloração de Endósporos", en: "Endospore Stain" },
   p1_endosporeDesc:  { pt: "Método de Schaeffer-Fulton. Endósporos verdes dentro de células vegetativas rosa = positivo.", en: "Schaeffer-Fulton method. Green endospores inside pink vegetative cells = positive." },
   p1_acidFastTitle:  { pt: "Coloração Ácido-Resistente (Ziehl-Neelsen)", en: "Acid-Fast Stain (Ziehl-Neelsen)" },
-  p1_acidFastDesc:   { pt: "Bacilos vermelhos brilhantes contra fundo azul = ácido-resistente positivo (Mycobacterium).", en: "Bright red bacilli against blue background = acid-fast positive (Mycobacterium)." },
+  p1_acidFastDesc:   { pt: "Bacilos vermelhos brilhantes contra fundo azul = ácido-resistente positivo.", en: "Bright red bacilli against blue background = acid-fast positive." },
   p1_capsuleTitle:   { pt: "Coloração de Cápsula", en: "Capsule Stain" },
-  p1_capsuleDesc:    { pt: "Opcional. Halo claro ao redor das células contra fundo escuro = cápsula positiva.", en: "Optional. Clear halo around the cells against a dark background = capsule positive." },
+  p1_capsuleDesc:    { pt: "Opcional. Halo claro ao redor das células = cápsula positiva.", en: "Optional. Clear halo around the cells = capsule positive." },
   p1_colonyTitle:    { pt: "Morfologia da Colónia", en: "Colony Morphology" },
   p1_platePhoto:     { pt: "Foto da Placa", en: "Plate Photo" },
   p1_sizePlaceholder:{ pt: "ex.: minúscula, pequena, grande", en: "e.g., pinpoint, small, large" },
   p1_shapePlaceholder:{ pt: "ex.: circular, irregular", en: "e.g., circular, irregular" },
-  p1_marginPlaceholder:{ pt: "ex.: inteira, ondulada, filamentosa", en: "e.g., entire, undulate, filamentous" },
+  p1_marginPlaceholder:{ pt: "ex.: inteira, ondulada", en: "e.g., entire, undulate" },
   p1_elevationPlaceholder:{ pt: "ex.: plana, elevada, convexa", en: "e.g., flat, raised, convex" },
   p1_pigmentPlaceholder:{ pt: "ex.: branca, amarela, nenhuma", en: "e.g., white, yellow, none" },
   p1_opacityPlaceholder:{ pt: "ex.: opaca, translúcida", en: "e.g., opaque, translucent" },
   p1_texturePlaceholder:{ pt: "ex.: lisa, rugosa, mucoide", en: "e.g., smooth, rough, mucoid" },
   p1_mediumPlaceholder:{ pt: "ex.: TSA a 37°C", en: "e.g., TSA at 37°C" },
-  p1_completeGramFirst: { pt: "Complete primeiro a coloração de Gram — é a base do seu fluxo de identificação.", en: "Complete your Gram stain first — it's the foundation of your ID workflow." },
+  p1_completeGramFirst: { pt: "Complete primeiro a coloração de Gram — é a base do fluxo de identificação.", en: "Complete your Gram stain first — it's the foundation of your ID workflow." },
   p1_proceedToFlowchart: { pt: "Avançar para o Roteamento do Fluxograma", en: "Proceed to Flowchart Routing" },
   p1_positive:       { pt: "Positivo", en: "Positive" },
   p1_negative:       { pt: "Negativo", en: "Negative" },
   p1_notPerformed:   { pt: "Não realizado", en: "Not performed" },
-  p1_incidentPlaceholder: { pt: "ex.: Biofilme recuperado de um depósito de combustível de KC-46 durante manutenção de rotina. Amostra recolhida para identificação e avaliação de risco.", en: "e.g., Biofilm recovered from a KC-46 fuel bladder during routine maintenance. Sample collected for identification and risk assessment." },
+  p1_incidentPlaceholder: { pt: "ex.: Biofilme recuperado de um depósito de combustível de KC-46 durante manutenção de rotina.", en: "e.g., Biofilm recovered from a KC-46 fuel bladder during routine maintenance." },
   p1_sampleSourcePlaceholder: { pt: "ex.: Swab de ferida, Amostra de água", en: "e.g., Wound swab, Water sample" },
   p1_locationPlaceholder: { pt: "ex.: Hangar 6, FOB Alpha", en: "e.g., Hangar 6, FOB Alpha" },
   p1_dateReported:   { pt: "Data do Relatório", en: "Date Reported" },
@@ -326,9 +326,9 @@ export const translations = {
   p1_additionalNotesPlaceholder: { pt: "Qualquer contexto adicional sobre o incidente ou amostra...", en: "Any additional context about the incident or sample..." },
   p1_beginInvestigation: { pt: "Iniciar Investigação", en: "Begin Investigation" },
 
-  // ─── Phase 2 — Roteamento do Fluxograma ───────────────────────────────────
+  // ─── Phase 2 — Fluxograma ──────────────────────────────────────────────────
   p2_title:          { pt: "Roteamento do Fluxograma", en: "Flowchart Routing" },
-  p2_desc:           { pt: "Com base nos resultados da coloração de Gram, a aplicação encaminhou-o para a secção de identificação correta. Reveja o roteamento abaixo e confirme para iniciar os testes bioquímicos.", en: "Based on your Gram stain results, the app has routed you to the correct identification section. Review the routing below, then confirm to begin biochemical testing." },
+  p2_desc:           { pt: "Com base nos resultados da coloração de Gram, a aplicação encaminhou-o para a secção de identificação correta. Reveja e confirme para iniciar os testes bioquímicos.", en: "Based on your Gram stain results, the app has routed you to the correct identification section. Review and confirm to begin biochemical testing." },
   p2_yourResults:    { pt: "Os seus resultados", en: "Your Results" },
   p2_gramPos:        { pt: "positivo", en: "positive" },
   p2_gramNeg:        { pt: "negativo", en: "negative" },
@@ -336,7 +336,7 @@ export const translations = {
   p2_diagnosticSection: { pt: "Secção de Diagnóstico", en: "Diagnostic Section" },
   p2_noSection:      { pt: "Não foi possível determinar a secção do fluxograma. Volte atrás e verifique os resultados da coloração de Gram.", en: "Could not determine flowchart section. Go back and verify your Gram stain results." },
   p2_flowchartLabel: { pt: "Fluxograma de Identificação", en: "Identification Flowchart" },
-  p2_flowchartDesc:  { pt: "Cada caixa é um ponto de decisão. O seu caminho acende-se à medida que regista resultados; pode reabrir este fluxograma a qualquer momento durante os testes bioquímicos.", en: "Each box is a decision point. Your path lights up as you record results; you can reopen this flowchart at any time during biochemical testing." },
+  p2_flowchartDesc:  { pt: "Cada caixa é um ponto de decisão. O seu caminho acende-se à medida que regista resultados.", en: "Each box is a decision point. Your path lights up as you record results." },
   p2_confirmRouting: { pt: "Confirmar Roteamento — Iniciar Testes Bioquímicos", en: "Confirm Routing — Begin Biochemical Testing" },
 
   // ─── Phase 3 — Testes Bioquímicos ─────────────────────────────────────────
@@ -364,13 +364,13 @@ export const translations = {
   p3_manualOverride: { pt: "Substituição Manual", en: "Manual Override" },
   p3_removeTest:     { pt: "Remover este teste", en: "Remove this test" },
   p3_removeConfirm:  { pt: "Remover este resultado? Os candidatos serão recalculados.", en: "Remove this result? Candidates will be recalculated." },
-  p3_manualWarning:  { pt: "⚠ Substituição manual — use apenas se repetiu o teste ou para corrigir um erro de registo.", en: "⚠ Manual override — use only if re-running the test or correcting a recording error." },
+  p3_manualWarning:  { pt: "⚠ Substituição manual — use apenas para corrigir um erro de registo.", en: "⚠ Manual override — use only if re-running the test or correcting a recording error." },
   p3_recordResult:   { pt: "Registar Resultado", en: "Record Result" },
   p3_updateResult:   { pt: "Atualizar Resultado", en: "Update Result" },
   p3_notesPlaceholder:{ pt: "Notas de observação opcionais...", en: "Optional observation notes..." },
   p3_addBenchPhoto:  { pt: "Adicionar foto de bancada", en: "Add bench photo" },
   p3_proceedFinalId: { pt: "Avançar para Identificação Final", en: "Proceed to Final Identification" },
-  p3_manyRemaining:  { pt: "{n} candidatos restantes. Considere realizar testes adicionais de alta discriminação antes de avançar para a ID final.", en: "{n} candidates remain. Consider running additional high-discrimination tests before proceeding to final ID." },
+  p3_manyRemaining:  { pt: "{n} candidatos restantes. Considere realizar testes adicionais de alta discriminação antes de avançar.", en: "{n} candidates remain. Consider running additional high-discrimination tests before proceeding to final ID." },
   p3_slantColor:     { pt: "Cor do bisel", en: "Slant color" },
   p3_buttColor:      { pt: "Cor do fundo", en: "Butt color" },
   p3_gasProduction:  { pt: "Produção de gás", en: "Gas production" },
@@ -391,7 +391,7 @@ export const translations = {
   p4_selected:       { pt: "Selecionado", en: "Selected" },
   p4_cancelWriteIn:  { pt: "Cancelar personalizado", en: "Cancel write-in" },
   p4_ruledOutCandidates: { pt: "Candidatos eliminados (clique para reconsiderar)", en: "Ruled-out candidates (click to reconsider)" },
-  p4_eliminatedBy:   { pt: "Eliminado por", en: "Eliminated" },
+  p4_eliminatedBy:   { pt: "Eliminado", en: "Eliminated" },
   p4_expected:       { pt: "esperado", en: "expected" },
   p4_got:            { pt: "obtido", en: "got" },
   p4_youRecorded:    { pt: "registou", en: "you recorded" },
@@ -407,9 +407,22 @@ export const translations = {
   p4_confMedium:     { pt: "Média", en: "Medium" },
   p4_confLow:        { pt: "Baixa", en: "Low" },
   p4_justificationLabel: { pt: "Notas de Justificação", en: "Justification Notes" },
-  p4_justificationPlaceholder: { pt: "Explique o seu raciocínio. Quais os testes-chave que confirmaram a identificação? Alguma discrepância a notar?", en: "Explain your reasoning. Which key tests confirmed your identification? Any discrepancies to note?" },
-  p4_criticalConflict: { pt: "Existem conflitos críticos (discrepância na coloração de Gram). Considere seriamente reconsiderar a identificação antes de confirmar.", en: "Critical conflicts exist (Gram stain mismatch). Strongly reconsider your identification before confirming." },
+  p4_justificationPlaceholder: { pt: "Explique o seu raciocínio. Quais os testes-chave que confirmaram a identificação?", en: "Explain your reasoning. Which key tests confirmed your identification?" },
+  p4_criticalConflict: { pt: "Existem conflitos críticos (discrepância na coloração de Gram). Reconsidere a identificação antes de confirmar.", en: "Critical conflicts exist (Gram stain mismatch). Strongly reconsider your identification before confirming." },
   p4_confirmBtn:     { pt: "Confirmar", en: "Confirm" },
+
+  // ─── UpdatePrompt ──────────────────────────────────────────────────────────
+  upd_ready:         { pt: "Uma nova versão do MicroID está disponível. O seu trabalho está guardado.", en: "A new version of MicroID is ready. Your work is saved." },
+  upd_update:        { pt: "Atualizar", en: "Update" },
+
+  // ─── InstallCheck ──────────────────────────────────────────────────────────
+  install_title:     { pt: "Re-adicione o MicroID ao ecrã inicial para corrigir o layout", en: "Re-add MicroID to your home screen to fix the layout" },
+  install_body1:     { pt: "Este ícone foi adicionado com uma versão mais antiga, por isso a barra inferior fica demasiado alta.", en: "This icon was added with an older version, so the bottom bar sits too high." },
+  install_downloadFirst: { pt: "Primeiro descarregue uma cópia de segurança — eliminar o ícone também elimina os dados guardados nele. Depois", en: "First download a backup — deleting the icon also deletes the data saved in it. Then" },
+  install_deleteAfter: { pt: "elimine o ícone MicroID, abra", en: "delete the MicroID icon, open" },
+  install_delete:    { pt: "Elimine o ícone MicroID, abra", en: "Delete the MicroID icon, open" },
+  install_body2:     { pt: "no Safari e toque em Partilhar → Adicionar ao Ecrã Inicial.", en: "in Safari, and tap Share → Add to Home Screen." },
+  install_restore:   { pt: "Restaure a sua cópia de segurança a partir do Início (Cópia de Segurança e Restauro).", en: "Restore your backup from the Dashboard (Backup & Restore)." },
 
   // ─── Shared / Misc ─────────────────────────────────────────────────────────
   shared_autosavedDevice:  { pt: "Guardado automaticamente neste dispositivo", en: "Auto-saved to this device" },
@@ -419,8 +432,7 @@ export const translations = {
 
 /**
  * Retorna a string traduzida para a língua dada.
- * Se a chave não existir, devolve a chave em si (failsafe visível → fácil de corrigir).
- * Suporta substituição de variáveis: t("setup_allOk", lang, { n: 5 })
+ * Se a chave não existir, devolve a chave em si (failsafe visível).
  *
  * @param {string} key
  * @param {"pt"|"en"} lang
